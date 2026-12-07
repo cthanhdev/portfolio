@@ -1,0 +1,85 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'button'> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'icon';
+  size?: 'sm' | 'md';
+  href?: string;
+  target?: string;
+  rel?: string;
+  disabled?: boolean;
+  magnetic?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  target,
+  rel,
+  disabled = false,
+  magnetic = false,
+  type = 'button',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const baseClasses =
+  'focus-sky inline-flex items-center justify-center gap-2 font-label font-medium transition-all duration-200 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 text-label-md rounded-[10px]',
+  md: 'min-h-[44px] sm:min-h-[40px] px-4 py-2 text-label-md rounded-[10px]',
+};
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'bg-primary text-on-primary border border-primary hover:bg-vibrant-cerulean hover:border-vibrant-cerulean shadow-[var(--shadow-cerulean-sm)] active:translate-y-px',
+  secondary:
+    'bg-surface text-abyssal-ink border border-outline hover:bg-sky-mist hover:border-vibrant-cerulean active:translate-y-px',
+  ghost:
+    'bg-transparent text-ocean-slate border border-transparent hover:bg-sky-mist hover:text-abyssal-ink',
+  icon:
+    'min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] p-2 bg-surface text-abyssal-ink border border-outline rounded-[10px] hover:bg-sky-mist hover:border-vibrant-cerulean',
+};
+
+const resolvedClasses = [
+  baseClasses,
+  variant === 'icon' ? '' : sizeClasses[size],
+  variantClasses[variant],
+  disabled && href ? 'pointer-events-none opacity-50' : '',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const computedRel = target === '_blank' ? (rel ?? 'noopener noreferrer') : rel;
+---
+
+{
+  href ? (
+    <a
+      href={disabled ? undefined : href}
+      target={target}
+      rel={computedRel}
+      aria-disabled={disabled ? 'true' : undefined}
+      data-magnetic={magnetic ? 'true' : undefined}
+      class={resolvedClasses}
+      {...(rest as Record<string, unknown>)}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      disabled={disabled}
+      data-magnetic={magnetic ? 'true' : undefined}
+      class={resolvedClasses}
+      {...rest}
+    >
+      <slot />
+    </button>
+  )
+}

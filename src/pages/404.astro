@@ -1,0 +1,136 @@
+---
+export const prerender = false;
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import { PROFILE } from '@data/profile';
+
+const quickRoutes = [
+  { label: '/about', href: '/about', desc: 'Philosophy & Timeline' },
+  { label: '/skills', href: '/skills', desc: '12 Stack Modules' },
+  { label: '/projects', href: '/projects', desc: 'Architecture Systems' },
+  { label: '/lab', href: '/lab', desc: 'Notes & Benchmarks' },
+];
+---
+
+<BaseLayout
+  title={`404 Route Unresolved — ${PROFILE.name} (${PROFILE.handle})`}
+  description="The requested route could not be resolved on cthanhdev portfolio."
+  activeNav="none"
+>
+  <section class="relative overflow-hidden border-b border-outline bg-sky-mist/50 dot-matrix-bg py-14 sm:py-20">
+    <!-- Broken Concentric Topographic Wireframe Arcs (Z0) -->
+    <svg
+      aria-hidden="true"
+      data-schematic="true"
+      viewBox="0 0 1200 560"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      class="pointer-events-none absolute inset-0 h-full w-full opacity-60"
+    >
+      <path
+        d="M140 280 A 460 460 0 0 1 880 -40"
+        stroke="#98cfe3"
+        stroke-width="1.25"
+        stroke-dasharray="10 8"
+      />
+      <path
+        d="M320 540 A 340 340 0 0 1 1080 220"
+        stroke="#048db7"
+        stroke-width="1.25"
+        stroke-dasharray="6 10"
+      />
+      <circle cx="600" cy="280" r="190" stroke="#98cfe3" stroke-width="1" stroke-dasharray="18 12" />
+      <line x1="80" y1="280" x2="410" y2="280" stroke="#d0ecf7" stroke-width="1" />
+      <line x1="790" y1="280" x2="1120" y2="280" stroke="#d0ecf7" stroke-width="1" />
+    </svg>
+
+    <div class="relative z-10 mx-auto max-w-3xl px-4 sm:px-6">
+      <Card25D offsetBackplate={true} tilt={true} spotlight={true} borderBeam={true} padding="lg">
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="font-label text-label-sm uppercase text-deep-cerulean">
+              ERR_404 // ROUTE_UNRESOLVED
+            </span>
+            <Chip variant="status">EDGE_ROUTER_ACTIVE</Chip>
+          </div>
+
+          <!-- Oversized ASCII 404 -->
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="404 route not found ASCII banner"
+            class="focus-sky overflow-x-auto rounded-[10px] border border-outline bg-sky-mist/55 p-4 text-center"
+          >
+            <pre
+              aria-hidden="true"
+              class="inline-block font-label text-[11px] leading-tight text-deep-cerulean sm:text-xs"
+            >{` _  _    ___  _  _
+| || |  / _ \\| || |
+| || |_| | | | || |_
+|__   _| | | |__   _|
+   |_|  \\___/   |_|  // ROUTE_NOT_FOUND`}</pre>
+          </div>
+
+          <div class="space-y-2">
+            <h1 class="text-headline-lg text-abyssal-ink">Endpoint Not Found in Mesh</h1>
+            <p class="text-body-md text-ocean-slate">
+              The path you requested does not match an active static or dynamic route in this
+              portfolio deployment.
+            </p>
+          </div>
+
+          <!-- Terminal Curl Diagnostic Log -->
+          <div class="rounded-[10px] border border-outline bg-surface px-4 py-3 font-label text-xs text-abyssal-ink">
+            <code id="not-found-curl-log">$ curl -I /unknown-route --&gt; 404 NOT FOUND</code>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <Button href="/" variant="primary" magnetic={true}>
+              Return to Home Overview
+              <span aria-hidden="true">-&gt;</span>
+            </Button>
+            <Button id="not-found-cmdk-btn" variant="secondary" data-cmdk-trigger="true">
+              Open Cmd+K Search
+            </Button>
+          </div>
+
+          <!-- 4 Quick-Route Directory Pills -->
+          <div class="border-t border-outline/70 pt-5">
+            <p class="mb-3 font-label text-label-sm uppercase text-ocean-slate">
+              QUICK_ROUTE_DIRECTORY
+            </p>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {
+                quickRoutes.map((route) => (
+                  <a
+                    href={route.href}
+                    class="focus-sky flex items-center justify-between rounded-[10px] border border-outline bg-sky-mist/35 px-3.5 py-2.5 transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist"
+                  >
+                    <span class="font-label text-label-sm font-semibold text-deep-cerulean">
+                      {route.label}
+                    </span>
+                    <span class="text-xs text-ocean-slate">{route.desc}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </Card25D>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initNotFoundPage() {
+    const curlLog = document.getElementById('not-found-curl-log');
+    if (curlLog) {
+      const path = window.location.pathname || '/unknown';
+      curlLog.textContent = `$ curl -I ${path} --> 404 NOT FOUND`;
+    }
+  }
+
+  document.addEventListener('astro:page-load', initNotFoundPage);
+</script>

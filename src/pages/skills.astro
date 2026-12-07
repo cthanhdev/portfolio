@@ -1,0 +1,313 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Alert from '@components/ui/Alert.astro';
+import Button from '@components/ui/Button.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+import SkeletonBlock from '@components/ui/SkeletonBlock.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import { PROFILE } from '@data/profile';
+import { SKILL_CATEGORIES, SKILLS } from '@data/skills';
+
+const showSkeletonInitial = Astro.url.searchParams.get('skeleton') === '1';
+
+const categoryCounts = SKILL_CATEGORIES.reduce<Record<string, number>>((acc, category) => {
+  acc[category] = SKILLS.filter((skill) => skill.category === category).length;
+  return acc;
+}, {});
+---
+
+<BaseLayout
+  title={`Tech Stack & Capabilities — ${PROFILE.name} (${PROFILE.handle})`}
+  description="Full-color engineering matrix covering Java, Spring Boot, Spring Security, Python, PostgreSQL, SQL, Apache Kafka, Airflow, Spark, Docker, GitHub Actions, and Linux."
+  activeNav="skills"
+>
+  <section class="border-b border-outline bg-sky-mist/45 dot-matrix-bg">
+    <div class="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl space-y-3">
+          <span
+            data-text-scramble="true"
+            class="inline-flex items-center rounded-[6px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean"
+          >
+            03*/ TECH STACK &amp; CAPABILITIES
+          </span>
+          <h1 data-split-heading="true" class="text-display-lg text-abyssal-ink">
+            Production Runtimes, Data Mesh &amp; Infrastructure.
+          </h1>
+          <p class="text-body-lg text-ocean-slate">
+            12 modular stack slots powering resilient backend APIs, ACID storage engines,
+            event-driven pipelines, and reproducible container environments.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span
+            id="skills-count-indicator"
+            class="rounded-full border border-outline bg-surface px-3 py-1.5 font-label text-label-sm text-abyssal-ink tabular-nums"
+          >
+            SHOWING {SKILLS.length} / {SKILLS.length} MODULES
+          </span>
+          <Button
+            id="skills-skeleton-toggle"
+            href={showSkeletonInitial ? '/skills' : '/skills?skeleton=1'}
+            variant="ghost"
+            size="sm"
+          >
+            {showSkeletonInitial ? 'Exit Skeleton' : 'Skeleton State'}
+          </Button>
+        </div>
+      </div>
+
+      <!-- 52px Filter Toolbar -->
+      <div class="mt-8 rounded-[12px] border border-outline bg-surface p-2 shadow-[var(--shadow-cerulean-sm)]">
+        <div class="flex min-h-[36px] flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <!-- Search input -->
+          <div class="relative w-full lg:max-w-xs">
+            <label for="skills-search-input" class="sr-only">Filter skills by keyword</label>
+            <input
+              id="skills-search-input"
+              type="search"
+              placeholder="Filter stack (e.g., Kafka, Java, Docker)..."
+              autocomplete="off"
+              class="focus-sky h-[38px] w-full rounded-[8px] border border-outline bg-sky-mist/40 pl-9 pr-3 font-body text-sm text-abyssal-ink placeholder:text-ocean-slate/70"
+            />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-deep-cerulean"
+            >
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- 5 Filter Pills with data-sliding-tabs -->
+          <div
+            data-sliding-tabs="true"
+            role="group"
+            aria-label="Filter stack by category"
+            class="relative flex flex-wrap items-center gap-1.5"
+          >
+            <button
+              type="button"
+              data-skill-filter="all"
+              data-tab-item="true"
+              aria-pressed="true"
+              class="focus-sky min-h-[36px] cursor-pointer rounded-full border border-primary bg-primary px-3.5 py-1.5 font-label text-label-sm uppercase text-on-primary transition-colors"
+            >
+              All Stack ({SKILLS.length})
+            </button>
+            {
+              SKILL_CATEGORIES.map((category) => (
+                <button
+                  type="button"
+                  data-skill-filter={category}
+                  data-tab-item="true"
+                  aria-pressed="false"
+                  class="focus-sky min-h-[36px] cursor-pointer rounded-full border border-outline bg-surface px-3.5 py-1.5 font-label text-label-sm uppercase text-ocean-slate hover:border-vibrant-cerulean hover:bg-sky-mist hover:text-abyssal-ink transition-colors"
+                >
+                  {category} ({categoryCounts[category]})
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Matrix Content -->
+  <section class="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+    <!-- Optional Skeleton Preview State (?skeleton=1) -->
+    <div id="skills-skeleton-state" class:list={[showSkeletonInitial ? 'space-y-6' : 'hidden space-y-6']}>
+      <Alert variant="info" code="SKELETON_PREVIEW" title="Async Hydration Skeleton State">
+        Displaying Sky-Tech shimmer placeholders (`#e5f4fb` to `#d0ecf7`) with zero spinner overlays.
+        <Button slot="actions" href="/skills" variant="secondary" size="sm">
+          Load Live Matrix
+        </Button>
+      </Alert>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 8 }).map(() => <SkeletonBlock variant="card" />)}
+      </div>
+    </div>
+
+    <!-- 4-Column Bento Grid -->
+    <div
+      id="skills-grid"
+      data-stagger-grid="true"
+      class:list={[
+        showSkeletonInitial
+          ? 'hidden'
+          : 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4',
+      ]}
+    >
+      {
+        SKILLS.map((skill) => (
+          <div
+            data-stagger-item="true"
+            data-skill-card="true"
+            data-category={skill.category}
+            data-search={[skill.name, skill.category, skill.slot, skill.summary, ...skill.highlights]
+              .join(' ')
+              .toLowerCase()}
+            class="h-full"
+          >
+            <Card25D offsetBackplate={true} tilt={true} spotlight={true} padding="md" class="h-full">
+              <div class="flex h-full flex-col justify-between gap-4">
+                <div class="space-y-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-ocean-slate">{skill.slot}</span>
+                    <Chip variant="status">{skill.proficiency}</Chip>
+                  </div>
+
+                  <div class="flex items-center gap-3.5">
+                    <div class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-outline bg-sky-mist/55">
+                      <TechLogo id={skill.id} size={32} />
+                    </div>
+                    <div>
+                      <h2 class="font-headline text-headline-sm text-abyssal-ink">{skill.name}</h2>
+                      <p class="font-label text-label-sm text-deep-cerulean">{skill.category}</p>
+                    </div>
+                  </div>
+
+                  <p class="text-body-md text-ocean-slate">{skill.summary}</p>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 border-t border-outline/70 pt-3">
+                  {skill.highlights.map((item) => (
+                    <Chip variant="tag">{item}</Chip>
+                  ))}
+                </div>
+              </div>
+            </Card25D>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- No-Match Empty State -->
+    <div id="skills-empty-state" class="hidden mt-4">
+      <EmptyState
+        code="[ 0_MATCHES // STACK_QUERY ]"
+        title="No matching stack modules found"
+        message="Clear the search keyword or switch back to All Stack (12) to inspect every technology slot."
+        resetLabel="Reset Filters"
+        resetId="skills-reset-btn"
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { reAnimateGrid } from '@lib/motion/interactions';
+
+  let skillsAbortController: AbortController | null = null;
+
+  function initSkillsFilter() {
+    skillsAbortController?.abort();
+    const controller = new AbortController();
+    skillsAbortController = controller;
+    const { signal } = controller;
+
+    const searchInput = document.getElementById('skills-search-input') as HTMLInputElement | null;
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-skill-filter]'),
+    );
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-skill-card]'));
+    const grid = document.getElementById('skills-grid');
+    const emptyState = document.getElementById('skills-empty-state');
+    const countIndicator = document.getElementById('skills-count-indicator');
+    const resetBtn = document.getElementById('skills-reset-btn');
+    const skeletonState = document.getElementById('skills-skeleton-state');
+
+    if (!grid || cards.length === 0) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const isSkeletonMode = params.get('skeleton') === '1';
+    if (skeletonState) {
+      skeletonState.classList.toggle('hidden', !isSkeletonMode);
+    }
+    grid.classList.toggle('hidden', isSkeletonMode);
+
+    let activeCategory = 'all';
+
+    const setButtonStyles = (btn: HTMLButtonElement, active: boolean) => {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) {
+        btn.classList.remove('bg-surface', 'text-ocean-slate', 'border-outline');
+        btn.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+      } else {
+        btn.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+        btn.classList.add('bg-surface', 'text-ocean-slate', 'border-outline');
+      }
+    };
+
+    const applyFilters = (animate = false) => {
+      if (isSkeletonMode) return;
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const card of cards) {
+        const category = card.dataset.category ?? '';
+        const haystack = card.dataset.search ?? '';
+        const matchesCategory = activeCategory === 'all' || category === activeCategory;
+        const matchesQuery = !query || haystack.includes(query);
+        const isVisible = matchesCategory && matchesQuery;
+
+        card.classList.toggle('hidden', !isVisible);
+        if (isVisible) visibleCount += 1;
+      }
+
+      if (countIndicator) {
+        countIndicator.textContent = `SHOWING ${visibleCount} / ${cards.length} MODULES`;
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+      grid.classList.toggle('hidden', visibleCount === 0);
+
+      if (animate && visibleCount > 0) {
+        reAnimateGrid(grid);
+      }
+    };
+
+    for (const btn of filterButtons) {
+      btn.addEventListener(
+        'click',
+        () => {
+          activeCategory = btn.dataset.skillFilter ?? 'all';
+          for (const candidate of filterButtons) {
+            setButtonStyles(candidate, candidate === btn);
+          }
+          applyFilters(true);
+        },
+        { signal },
+      );
+    }
+
+    searchInput?.addEventListener('input', () => applyFilters(false), { signal });
+
+    resetBtn?.addEventListener(
+      'click',
+      () => {
+        activeCategory = 'all';
+        if (searchInput) searchInput.value = '';
+        for (const candidate of filterButtons) {
+          setButtonStyles(candidate, (candidate.dataset.skillFilter ?? '') === 'all');
+        }
+        applyFilters(true);
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', initSkillsFilter);
+  document.addEventListener('astro:before-swap', () => {
+    skillsAbortController?.abort();
+    skillsAbortController = null;
+  });
+</script>

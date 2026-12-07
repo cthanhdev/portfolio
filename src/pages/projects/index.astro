@@ -1,0 +1,411 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import Button from '@components/ui/Button.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+import SkeletonBlock from '@components/ui/SkeletonBlock.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import SystemTopology from '@components/diagrams/SystemTopology.astro';
+import { SKILLS } from '@data/skills';
+
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const skillMap = new Map(SKILLS.map((s) => [s.id, s]));
+
+const uniqueCategories = Array.from(
+  new Set(allProjects.map((entry) => entry.data.category)),
+);
+const ndaCount = allProjects.filter((entry) => entry.data.isNda).length;
+
+const filterPills = [
+  { id: 'all', label: `All Systems (${allProjects.length})` },
+  ...uniqueCategories.map((cat) => ({ id: cat, label: cat })),
+  ...(ndaCount > 0 ? [{ id: 'nda', label: 'Enterprise NDA' }] : []),
+];
+
+const statusLabelMap: Record<'PRODUCTION' | 'LAB' | 'ENTERPRISE_NDA', string> = {
+  PRODUCTION: 'PRODUCTION',
+  LAB: 'LAB_BUILD',
+  ENTERPRISE_NDA: 'ENTERPRISE NDA',
+};
+---
+
+<BaseLayout
+  title="Projects & System Architecture — Phi Cong Thanh (cthanhdev)"
+  description="Production backend systems, event-driven Kafka data pipelines, batch Spark lakehouses, and sanitized enterprise architectures by Phi Cong Thanh."
+  activeNav="projects"
+>
+  <section class="dot-matrix-bg relative border-b border-outline bg-sky-mist/35 py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p
+          class="font-label text-label-md uppercase tracking-[0.1em] text-deep-cerulean"
+          data-text-scramble="true"
+        >
+          04*/ SYSTEM ARCHITECTURE &amp; PROJECTS
+        </p>
+        <h1
+          class="mt-3 font-display text-display-lg text-abyssal-ink"
+          data-split-heading="true"
+        >
+          Production Backends &amp; Data Pipelines
+        </h1>
+        <p class="mt-4 text-body-lg text-ocean-slate">
+          Deep-dive architectural case studies spanning Java 21 / Spring Boot edge gateways,
+          idempotent Kafka CDC streams, PySpark lakehouse pipelines, and sanitized NDA settlement
+          meshes.
+        </p>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div
+        class="mt-8 flex flex-col gap-4 rounded-[12px] border border-outline bg-surface p-3.5 shadow-[var(--shadow-cerulean-sm)] lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div class="relative w-full lg:max-w-sm">
+          <label for="projects-search" class="sr-only">Search architecture case studies</label>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ocean-slate"
+          >
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input
+            id="projects-search"
+            type="search"
+            placeholder="Search systems, stack, metrics..."
+            autocomplete="off"
+            class="focus-sky min-h-[44px] w-full rounded-[10px] border border-outline bg-sky-mist/40 pl-9 pr-3 font-body text-body-md text-abyssal-ink placeholder:text-ocean-slate/75 focus:border-vibrant-cerulean focus:bg-surface sm:min-h-[38px]"
+          />
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter projects by architecture category"
+          data-sliding-tabs="true"
+        >
+          {
+            filterPills.map((pill, idx) => (
+              <button
+                type="button"
+                data-project-filter={pill.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'focus-sky min-h-[44px] cursor-pointer rounded-full border px-3.5 py-1.5 font-label text-label-sm uppercase tracking-[0.06em] transition-colors sm:min-h-[36px]',
+                  idx === 0
+                    ? 'border-primary bg-primary text-on-primary'
+                    : 'border-outline bg-surface text-ocean-slate hover:border-vibrant-cerulean hover:bg-sky-mist hover:text-abyssal-ink',
+                ]}
+              >
+                {pill.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Optional ?skeleton=1 preview banner -->
+      <div id="projects-skeleton-banner" class="mt-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-vibrant-cerulean bg-ice-sky px-4 py-2.5">
+          <span class="font-label text-label-sm uppercase text-abyssal-ink">
+            PREVIEW MODE // LOADING SKELETON STATE (?skeleton=1)
+          </span>
+          <a
+            href="/projects"
+            class="focus-sky font-label text-label-sm uppercase text-deep-cerulean underline underline-offset-4"
+          >
+            Exit Skeleton Preview →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <!-- Skeleton State Container -->
+      <div id="projects-skeleton-grid" class="hidden grid-cols-1 gap-7 lg:grid-cols-2">
+        <SkeletonBlock variant="card" />
+        <SkeletonBlock variant="card" />
+        <SkeletonBlock variant="card" />
+        <SkeletonBlock variant="card" />
+      </div>
+
+      <!-- Live Projects 2-Column Bento Grid -->
+      <div
+        id="projects-bento-grid"
+        class="grid grid-cols-1 gap-7 lg:grid-cols-2"
+        data-stagger-grid="true"
+      >
+        {
+          allProjects.map((entry) => {
+            const searchTokens = [
+              entry.data.title,
+              entry.data.code,
+              entry.data.category,
+              entry.data.summary,
+              ...entry.data.stack,
+              ...entry.data.metrics.map((m) => `${m.label} ${m.value}`),
+              entry.data.isNda ? 'nda enterprise private sanitized' : 'public open source',
+            ]
+              .join(' ')
+              .toLowerCase();
+
+            return (
+              <article
+                data-stagger-item="true"
+                data-project-card="true"
+                data-category={entry.data.category}
+                data-nda={entry.data.isNda ? 'true' : 'false'}
+                data-search={searchTokens}
+                class="flex flex-col"
+              >
+                <Card25D
+                  tilt={true}
+                  spotlight={true}
+                  borderBeam={entry.data.featured}
+                  padding="md"
+                  class="flex-1"
+                  surfaceClass="flex flex-col justify-between gap-5"
+                >
+                  <div class="space-y-4">
+                    {/* Header Meta Row */}
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-[6px] border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean">
+                          {entry.data.code}
+                        </span>
+                        <Chip variant="tag">{entry.data.category}</Chip>
+                      </div>
+                      <Chip variant={entry.data.isNda ? 'nda' : 'status'}>
+                        {statusLabelMap[entry.data.status]}
+                      </Chip>
+                    </div>
+
+                    {/* Title & Summary */}
+                    <div>
+                      <h2 class="font-headline text-headline-md text-abyssal-ink">
+                        <a
+                          href={`/projects/${entry.id}`}
+                          class="focus-sky rounded-[4px] transition-colors hover:text-deep-cerulean"
+                        >
+                          {entry.data.title}
+                        </a>
+                      </h2>
+                      <p class="mt-2 text-body-md text-ocean-slate">{entry.data.summary}</p>
+                    </div>
+
+                    {/* Interactive Wireframe Topology */}
+                    <SystemTopology
+                      topologyType={entry.data.topologyType}
+                      sanitized={entry.data.isNda}
+                      compact={true}
+                    />
+
+                    {/* Key Metrics */}
+                    <div class="grid grid-cols-2 gap-3">
+                      {entry.data.metrics.slice(0, 2).map((metric) => (
+                        <div class="rounded-[10px] border border-outline/80 bg-sky-mist/45 px-3.5 py-2.5">
+                          <p class="font-label text-label-sm uppercase text-ocean-slate">
+                            {metric.label}
+                          </p>
+                          <p class="tabular-nums mt-1 font-headline text-lg font-bold text-abyssal-ink">
+                            {metric.value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stack Badges + Action */}
+                  <div class="space-y-4 border-t border-outline/70 pt-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                      {entry.data.stack.map((techId) => {
+                        const skill = skillMap.get(techId);
+                        return (
+                          <span class="inline-flex items-center gap-1.5 rounded-[8px] border border-outline/80 bg-surface px-2.5 py-1 font-label text-label-sm text-abyssal-ink">
+                            <TechLogo id={techId} size={16} />
+                            <span>{skill ? skill.name : techId}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <Button
+                        href={`/projects/${entry.id}`}
+                        variant="primary"
+                        size="sm"
+                        magnetic={entry.data.featured}
+                      >
+                        {entry.data.isNda
+                          ? 'Inspect Sanitized Case Study →'
+                          : 'Inspect Architecture →'}
+                      </Button>
+
+                      {entry.data.isNda ? (
+                        <span class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-ocean-slate">
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            class="h-3.5 w-3.5 text-deep-cerulean"
+                          >
+                            <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M7 9V6.5a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.5" />
+                          </svg>
+                          NDA Protected
+                        </span>
+                      ) : (
+                        entry.data.repoUrl && (
+                          <a
+                            href={entry.data.repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="focus-sky font-label text-label-sm uppercase text-deep-cerulean underline-offset-4 hover:underline"
+                          >
+                            Source Repo ↗
+                          </a>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </Card25D>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Empty State -->
+      <div id="projects-empty-state" class="mt-6 hidden">
+        <EmptyState
+          code="[ 0_SYSTEMS // FILTER_EMPTY ]"
+          title="No architecture case studies match your filter"
+          message="Try clearing your search keyword or switching back to All Systems to inspect all backend and data engineering projects."
+          resetLabel="Reset Filters"
+          resetId="projects-reset-btn"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { reAnimateGrid } from '@lib/motion/interactions';
+
+    function initProjectsFilter() {
+      const searchInput = document.getElementById('projects-search') as HTMLInputElement | null;
+      const filterButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
+      );
+      const cards = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-project-card]'),
+      );
+      const grid = document.getElementById('projects-bento-grid');
+      const emptyState = document.getElementById('projects-empty-state');
+      const resetBtn = document.getElementById('projects-reset-btn');
+      const skeletonGrid = document.getElementById('projects-skeleton-grid');
+      const skeletonBanner = document.getElementById('projects-skeleton-banner');
+
+      if (!searchInput || cards.length === 0) return;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('skeleton') === '1' && skeletonGrid && grid && skeletonBanner) {
+        skeletonBanner.classList.remove('hidden');
+        skeletonGrid.classList.remove('hidden');
+        skeletonGrid.classList.add('grid');
+        grid.classList.add('hidden');
+        return;
+      }
+
+      let activeFilter = 'all';
+
+      const applyFilters = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        for (const card of cards) {
+          const category = card.dataset.category ?? '';
+          const isNda = card.dataset.nda === 'true';
+          const searchHaystack = card.dataset.search ?? '';
+
+          const matchesCategory =
+            activeFilter === 'all' ||
+            (activeFilter === 'nda' ? isNda : category === activeFilter);
+          const matchesQuery = query.length === 0 || searchHaystack.includes(query);
+
+          const show = matchesCategory && matchesQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visibleCount += 1;
+        }
+
+        if (grid && emptyState) {
+          grid.classList.toggle('hidden', visibleCount === 0);
+          emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
+      };
+
+      const setActiveButton = (selectedId: string) => {
+        activeFilter = selectedId;
+        for (const btn of filterButtons) {
+          const isSelected = btn.dataset.projectFilter === selectedId;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.classList.toggle('bg-primary', isSelected);
+          btn.classList.toggle('text-on-primary', isSelected);
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-surface', !isSelected);
+          btn.classList.toggle('text-ocean-slate', !isSelected);
+          btn.classList.toggle('border-outline', !isSelected);
+        }
+        applyFilters();
+        if (grid && !grid.classList.contains('hidden')) {
+          reAnimateGrid(grid);
+        }
+      };
+
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      for (const btn of filterButtons) {
+        btn.addEventListener(
+          'click',
+          () => {
+            setActiveButton(btn.dataset.projectFilter ?? 'all');
+          },
+          { signal },
+        );
+      }
+
+      searchInput.addEventListener('input', applyFilters, { signal });
+
+      if (resetBtn) {
+        resetBtn.addEventListener(
+          'click',
+          () => {
+            searchInput.value = '';
+            setActiveButton('all');
+            searchInput.focus();
+          },
+          { signal },
+        );
+      }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          controller.abort();
+        },
+        { once: true },
+      );
+    }
+
+    document.addEventListener('astro:page-load', initProjectsFilter);
+  </script>
+</BaseLayout>

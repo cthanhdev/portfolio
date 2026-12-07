@@ -1,0 +1,22 @@
+---
+export interface Props {
+  durationSeconds?: number;
+  class?: string;
+}
+
+const { durationSeconds = 7, class: className = '' } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]',
+    className,
+  ]}
+  style={`--beam-duration: ${durationSeconds}s;`}
+>
+  <div
+    class="border-beam-runner absolute h-[2px] w-24 rounded-full bg-gradient-to-r from-transparent via-vibrant-cerulean to-horizon-blue opacity-85"
+    style="offset-path: rect(0 auto auto 0 round 12px); offset-anchor: 50% 50%;"
+  />
+</div>

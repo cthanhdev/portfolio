@@ -1,0 +1,488 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import IntroBootGate from '@components/interactive/IntroBootGate.astro';
+import Button from '@components/ui/Button.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import { PROFILE } from '@data/profile';
+import { FEATURED_SKILLS } from '@data/skills';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((entry) => entry.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 2);
+---
+
+<BaseLayout
+  title={`${PROFILE.name} (${PROFILE.handle}) — ${PROFILE.role}`}
+  description={PROFILE.tagline}
+  activeNav="home"
+>
+  <IntroBootGate />
+
+  <!-- 01*/ OVERVIEW HERO -->
+  <section class="relative overflow-hidden border-b border-outline bg-sky-mist/50 dot-matrix-bg">
+    <!-- Z0 Topographic Wireframe Contours -->
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 720"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      class="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+    >
+      <path
+        d="M-60 520 C 210 430, 420 620, 740 500 C 1020 390, 1210 530, 1500 410"
+        stroke="#98cfe3"
+        stroke-width="1"
+      />
+      <path
+        d="M-60 580 C 240 490, 460 670, 780 550 C 1060 440, 1240 580, 1500 460"
+        stroke="#98cfe3"
+        stroke-width="1"
+        stroke-dasharray="6 6"
+      />
+      <path
+        d="M840 -40 C 920 120, 1140 160, 1340 80 C 1410 50, 1460 20, 1510 -10"
+        stroke="#98cfe3"
+        stroke-width="1"
+      />
+      <circle cx="1180" cy="240" r="210" stroke="#98cfe3" stroke-width="1" stroke-dasharray="4 8" />
+      <circle cx="1180" cy="240" r="140" stroke="#d0ecf7" stroke-width="1" />
+    </svg>
+
+    <!-- Z3 Floating Pixel Particles -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      <span
+        data-pixel-particle="true"
+        class="absolute left-[6%] top-[18%] h-1.5 w-1.5 rounded-[1px] bg-vibrant-cerulean/60"
+      />
+      <span
+        data-pixel-particle="true"
+        class="absolute left-[46%] top-[14%] h-2 w-2 rounded-[1px] bg-horizon-blue"
+      />
+      <span
+        data-pixel-particle="true"
+        class="absolute right-[8%] top-[20%] h-1.5 w-1.5 rounded-[1px] bg-deep-cerulean/50"
+      />
+      <span
+        data-pixel-particle="true"
+        class="absolute bottom-[16%] left-[14%] h-2 w-2 rounded-[1px] bg-horizon-blue/80"
+      />
+      <span
+        data-pixel-particle="true"
+        class="absolute bottom-[12%] right-[12%] h-1.5 w-1.5 rounded-[1px] bg-vibrant-cerulean/70"
+      />
+    </div>
+
+    <div class="relative z-10 mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Left 7 Cols -->
+        <div class="space-y-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-3">
+            <span
+              data-text-scramble="true"
+              class="inline-flex items-center rounded-[6px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean shadow-[var(--shadow-cerulean-sm)]"
+            >
+              01*/ OVERVIEW
+            </span>
+            <Chip variant="status">
+              {PROFILE.telemetry.availabilityCode} · {PROFILE.telemetry.timezone}
+            </Chip>
+          </div>
+
+          <h1
+            data-split-heading="true"
+            class="text-display-lg text-abyssal-ink"
+          >
+            Resilient Backends &amp; Deterministic Data Pipelines.
+          </h1>
+
+          <p class="max-w-2xl text-body-lg text-ocean-slate">
+            I&apos;m <strong class="font-semibold text-abyssal-ink">{PROFILE.name}</strong>
+            (<span class="font-label text-[0.92em] text-deep-cerulean">{PROFILE.handle}</span>), a
+            {PROFILE.role} from <span class="font-medium text-abyssal-ink">{PROFILE.education.shortName}</span>.
+            {PROFILE.tagline}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <Button href="/projects" variant="primary" magnetic={true}>
+              Explore Architecture Case Studies
+              <span aria-hidden="true">-&gt;</span>
+            </Button>
+            <Button href="/contact" variant="secondary">
+              Open Terminal Contact
+            </Button>
+          </div>
+
+          <!-- 3 Compact KPI Cards -->
+          <div class="grid grid-cols-1 gap-3.5 pt-3 sm:grid-cols-3">
+            {
+              PROFILE.kpis.map((kpi) => (
+                <div class="rounded-[12px] border border-outline bg-surface/95 p-4 shadow-[var(--shadow-cerulean-sm)]">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span
+                      data-counter={String(kpi.value)}
+                      data-target={String(kpi.value)}
+                      data-suffix={kpi.suffix}
+                      data-decimals={String(kpi.decimals ?? 0)}
+                      class="font-headline text-2xl font-bold tracking-tight text-abyssal-ink tabular-nums"
+                    >
+                      {kpi.value}
+                      {kpi.suffix}
+                    </span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+                  </div>
+                  <p class="mt-1 font-label text-label-sm uppercase text-deep-cerulean">
+                    {kpi.label}
+                  </p>
+                  <p class="mt-0.5 text-xs text-ocean-slate">{kpi.sublabel}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: 2.5D Layered Architectural Window Card -->
+        <div class="lg:col-span-5">
+          <Card25D
+            offsetBackplate={true}
+            tilt={true}
+            spotlight={true}
+            borderBeam={true}
+            padding="none"
+          >
+            <div class="flex items-center justify-between border-b border-outline bg-sky-mist/75 px-4 py-2.5 rounded-t-[11px]">
+              <span class="font-label text-label-sm uppercase text-abyssal-ink">
+                [MESH_TOPOLOGY // LIVE_TELEMETRY]
+              </span>
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-2 w-2 rounded-full bg-horizon-blue" />
+                <span class="h-2 w-2 rounded-full bg-vibrant-cerulean" />
+                <span class="h-2 w-2 rounded-full bg-deep-cerulean" />
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              <svg
+                data-schematic="true"
+                viewBox="0 0 420 310"
+                fill="none"
+                role="img"
+                aria-label="Microservices and Event-Driven Data Pipeline Topology"
+                class="w-full h-auto"
+              >
+                <!-- Subtle isometric grid frame -->
+                <rect x="8" y="8" width="404" height="294" rx="8" stroke="#d0ecf7" stroke-width="1" />
+                <line x1="8" y1="106" x2="412" y2="106" stroke="#e5f4fb" stroke-width="1" />
+                <line x1="8" y1="204" x2="412" y2="204" stroke="#e5f4fb" stroke-width="1" />
+
+                <!-- Connection lines (drawn on scroll) -->
+                <path
+                  d="M95 58 H165"
+                  stroke="#98cfe3"
+                  stroke-width="1.25"
+                />
+                <path
+                  data-beam-path="true"
+                  d="M95 58 H165"
+                  stroke="#048db7"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M295 58 H330 V132 H285"
+                  stroke="#98cfe3"
+                  stroke-width="1.25"
+                />
+                <path
+                  data-beam-path="true"
+                  d="M295 58 H330 V132 H285"
+                  stroke="#048db7"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M210 84 V120"
+                  stroke="#98cfe3"
+                  stroke-width="1.25"
+                />
+                <path
+                  data-beam-path="true"
+                  d="M210 84 V120"
+                  stroke="#048db7"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M140 162 L95 224"
+                  stroke="#98cfe3"
+                  stroke-width="1.25"
+                />
+                <path
+                  data-beam-path="true"
+                  d="M140 162 L95 224"
+                  stroke="#048db7"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  d="M260 162 L315 224"
+                  stroke="#98cfe3"
+                  stroke-width="1.25"
+                />
+                <path
+                  data-beam-path="true"
+                  d="M260 162 L315 224"
+                  stroke="#048db7"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+
+                <!-- Node 1: Client Edge -->
+                <rect x="22" y="34" width="73" height="48" rx="6" fill="#FFFFFF" stroke="#036F92" stroke-width="1.25" />
+                <text x="58.5" y="55" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">CLIENT</text>
+                <text x="58.5" y="70" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="8.5">HTTPS/TLS</text>
+
+                <!-- Node 2: Spring Edge Gateway -->
+                <rect x="165" y="30" width="130" height="54" rx="6" fill="#e5f4fb" stroke="#048db7" stroke-width="1.5" />
+                <text x="230" y="52" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">SPRING GATEWAY</text>
+                <text x="230" y="68" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="8.5">JWT · RATE_LIMIT</text>
+
+                <!-- Node 3: Kafka Outbox Bus -->
+                <rect x="120" y="120" width="165" height="46" rx="6" fill="#FFFFFF" stroke="#048db7" stroke-width="1.25" />
+                <text x="202.5" y="140" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">APACHE KAFKA BUS</text>
+                <text x="202.5" y="155" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="8.5">24 PARTITIONS · CDC</text>
+
+                <!-- Node 4: PostgreSQL ACID -->
+                <rect x="26" y="224" width="146" height="54" rx="6" fill="#FFFFFF" stroke="#036F92" stroke-width="1.25" />
+                <text x="99" y="246" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">POSTGRESQL 16</text>
+                <text x="99" y="262" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="8.5">ACID OUTBOX · WAL</text>
+
+                <!-- Node 5: Airflow + Spark -->
+                <rect x="236" y="224" width="158" height="54" rx="6" fill="#e5f4fb" stroke="#036F92" stroke-width="1.25" />
+                <text x="315" y="246" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">AIRFLOW + SPARK</text>
+                <text x="315" y="262" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="8.5">PARQUET LAKEHOUSE</text>
+              </svg>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-outline/70 pt-3 font-label text-label-sm text-ocean-slate">
+                <span class="tabular-nums">{PROFILE.telemetry.coordinates}</span>
+                <span class="text-deep-cerulean">{PROFILE.telemetry.systemStatus}</span>
+              </div>
+            </div>
+          </Card25D>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01.1*/ SELECTED SYSTEMS -->
+  <section class="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-2">
+        <span
+          data-text-scramble="true"
+          class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+        >
+          01.1*/ SELECTED SYSTEMS
+        </span>
+        <h2 class="text-headline-lg text-abyssal-ink">Production Architecture Case Studies</h2>
+      </div>
+      <Button href="/projects" variant="ghost" size="sm">
+        View All Systems
+        <span aria-hidden="true">-&gt;</span>
+      </Button>
+    </div>
+
+    <div data-stagger-grid="true" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {
+        featuredProjects.map((project) => (
+          <div data-stagger-item="true" class="h-full">
+            <Card25D
+              href={`/projects/${project.id}`}
+              offsetBackplate={true}
+              tilt={true}
+              spotlight={true}
+              padding="lg"
+              class="h-full"
+            >
+              <div class="flex h-full flex-col justify-between gap-5">
+                <div class="space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                        {project.data.code}
+                      </span>
+                      <span class="text-outline" aria-hidden="true">/</span>
+                      <span class="font-label text-label-sm uppercase text-ocean-slate">
+                        {project.data.category}
+                      </span>
+                    </div>
+                    <Chip variant="status">{project.data.status}</Chip>
+                  </div>
+
+                  <!-- Mini 1px System Topology Schematic -->
+                  <div class="rounded-[10px] border border-outline/80 bg-sky-mist/45 p-3">
+                    {project.data.topologyType === 'gateway' ? (
+                      <svg
+                        data-schematic="true"
+                        viewBox="0 0 360 88"
+                        fill="none"
+                        aria-hidden="true"
+                        class="w-full h-auto"
+                      >
+                        <path d="M74 44 H118 M218 44 H262" stroke="#98cfe3" stroke-width="1.25" />
+                        <path data-beam-path="true" d="M74 44 H118 M218 44 H262" stroke="#048db7" stroke-width="1.75" />
+                        <rect x="12" y="24" width="62" height="40" rx="5" fill="#FFFFFF" stroke="#036F92" stroke-width="1.15" />
+                        <text x="43" y="47" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">INGRESS</text>
+                        <rect x="118" y="18" width="100" height="52" rx="5" fill="#e5f4fb" stroke="#048db7" stroke-width="1.35" />
+                        <text x="168" y="40" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">TOKEN BUCKET</text>
+                        <text x="168" y="54" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="7.5">JWKS + QUOTA</text>
+                        <rect x="262" y="24" width="86" height="40" rx="5" fill="#FFFFFF" stroke="#036F92" stroke-width="1.15" />
+                        <text x="305" y="47" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">PG POLICY DB</text>
+                      </svg>
+                    ) : (
+                      <svg
+                        data-schematic="true"
+                        viewBox="0 0 360 88"
+                        fill="none"
+                        aria-hidden="true"
+                        class="w-full h-auto"
+                      >
+                        <path d="M84 44 H126 M220 44 H264" stroke="#98cfe3" stroke-width="1.25" />
+                        <path data-beam-path="true" d="M84 44 H126 M220 44 H264" stroke="#048db7" stroke-width="1.75" />
+                        <rect x="12" y="24" width="72" height="40" rx="5" fill="#FFFFFF" stroke="#036F92" stroke-width="1.15" />
+                        <text x="48" y="47" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">PG OUTBOX</text>
+                        <rect x="126" y="18" width="94" height="52" rx="5" fill="#e5f4fb" stroke="#048db7" stroke-width="1.35" />
+                        <text x="173" y="40" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">KAFKA CDC</text>
+                        <text x="173" y="54" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="7.5">24 PARTITIONS</text>
+                        <rect x="264" y="24" width="84" height="40" rx="5" fill="#FFFFFF" stroke="#036F92" stroke-width="1.15" />
+                        <text x="306" y="47" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">AIRFLOW DAG</text>
+                      </svg>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 class="font-headline text-headline-md text-abyssal-ink">
+                      {project.data.title}
+                    </h3>
+                    <p class="mt-2 text-body-md text-ocean-slate">
+                      {project.data.summary}
+                    </p>
+                  </div>
+
+                  <!-- Key Metrics -->
+                  <div class="grid grid-cols-2 gap-3">
+                    {project.data.metrics.slice(0, 2).map((metric) => (
+                      <div class="rounded-[8px] border border-outline/80 bg-sky-mist/35 px-3 py-2">
+                        <p class="font-headline text-lg font-bold text-abyssal-ink tabular-nums">
+                          {metric.value}
+                        </p>
+                        <p class="font-label text-label-sm uppercase text-ocean-slate">
+                          {metric.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline/70 pt-4">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {project.data.stack.map((techId) => (
+                      <span
+                        title={techId}
+                        class="inline-flex items-center gap-1.5 rounded-full border border-outline/80 bg-surface px-2.5 py-1 font-label text-label-sm text-abyssal-ink"
+                      >
+                        <TechLogo id={techId} size={16} />
+                        <span>{techId}</span>
+                      </span>
+                    ))}
+                  </div>
+                  <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                    Inspect Case Study -&gt;
+                  </span>
+                </div>
+              </div>
+            </Card25D>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 01.2*/ CORE STACK -->
+  <section class="border-t border-outline bg-sky-mist/35 py-14 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-2">
+          <span
+            data-text-scramble="true"
+            class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+          >
+            01.2*/ CORE STACK
+          </span>
+          <h2 class="text-headline-lg text-abyssal-ink">Primary Runtime &amp; Data Infrastructure</h2>
+        </div>
+        <Button href="/skills" variant="secondary" size="sm">
+          View Full Matrix
+          <span aria-hidden="true">-&gt;</span>
+        </Button>
+      </div>
+
+      <!-- Mobile horizontal scroll with 16px side padding; 6-col desktop grid -->
+      <div
+        data-stagger-grid="true"
+        tabindex="0"
+        role="region"
+        aria-label="Core stack modules"
+        class="focus-sky -mx-4 flex gap-4 overflow-x-auto px-4 pb-3 snap-x snap-mandatory md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-6"
+      >
+        {
+          FEATURED_SKILLS.map((skill) => (
+            <div
+              data-stagger-item="true"
+              class="w-[220px] shrink-0 snap-start md:w-auto"
+            >
+              <Card25D
+                href="/skills"
+                offsetBackplate={false}
+                tilt={true}
+                spotlight={true}
+                padding="sm"
+                class="h-full"
+              >
+                <div class="flex h-full flex-col justify-between gap-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-ocean-slate">
+                      {skill.slot}
+                    </span>
+                    <Chip variant="tag">{skill.proficiency}</Chip>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-outline bg-sky-mist/50">
+                      <TechLogo id={skill.id} size={28} />
+                    </div>
+                    <div>
+                      <h3 class="font-headline text-base font-semibold text-abyssal-ink">
+                        {skill.name}
+                      </h3>
+                      <p class="font-label text-label-sm text-deep-cerulean">
+                        {skill.category}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Card25D>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

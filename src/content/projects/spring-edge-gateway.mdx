@@ -1,0 +1,119 @@
+---
+title: "Spring Edge Gateway & Distributed Rate Limiter"
+code: "SYSTEM_01"
+category: "Backend Systems"
+status: "PRODUCTION"
+summary: "High-throughput API gateway built with Java 21, Spring Boot, and Spring Security featuring lock-free token bucket rate limiting, JWT key rotation, and zero-downtime PostgreSQL policy sync."
+metrics:
+  - label: "P99 Gateway Overhead"
+    value: "4.2 ms"
+    detail: "Measured at 12,500 req/s sustained load"
+  - label: "Availability SLA"
+    value: "99.98%"
+    detail: "Rolling 90-day edge uptime"
+  - label: "Throughput Ceiling"
+    value: "18.4k RPS"
+    detail: "Per 2-vCPU Docker container replica"
+  - label: "Auth Validation"
+    value: "0.8 ms"
+    detail: "Cached JWKS EdDSA signature verification"
+stack:
+  - "java"
+  - "spring-boot"
+  - "spring-security"
+  - "postgresql"
+  - "docker"
+topologyType: "gateway"
+repoUrl: "https://github.com/cthanhdev/spring-edge-gateway"
+isNda: false
+year: "2026"
+role: "Lead Backend Architect"
+featured: true
+order: 1
+---
+
+## Architectural Problem
+
+Microservices architectures fail predictably at the perimeter when authentication, tenant quota enforcement, and circuit breaking are duplicated across individual downstream services. Under burst traffic, uncoordinated retries amplify downstream database lock contention until connection pools exhaust.
+
+**Spring Edge Gateway** centralizes ingress security, tenant-aware rate limiting, and adaptive backpressure into a single deterministic edge layer written in **Java 21** and **Spring Boot**.
+
+## Request Lifecycle & Topology
+
+Every inbound request passes through a four-stage filter pipeline before touching any upstream service:
+
+1. **TLS & Trace Propagation:** Extracts or generates W3C `traceparent` headers and binds correlation metadata to virtual-thread scoped values.
+2. **Spring Security JWKS Filter:** Validates stateless `Ed25519` / `RS256` JWTs against a non-blocking in-memory JWKS cache refreshed asynchronously on key-ID misses.
+3. **Token Bucket Quota Evaluator:** Enforces per-tenant and per-route burst limits in constant `O(1)` time without blocking the request path on synchronous database writes.
+4. **Adaptive Upstream Router:** Applies per-route timeouts, bulkheads, and circuit-breaker half-open probes before forwarding payloads.
+
+```java
+// src/main/java/dev/cthanh/gateway/ratelimit/TokenBucketLimiter.java
+package dev.cthanh.gateway.ratelimit;
+
+import java.time.Clock;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
+
+public final class TokenBucketLimiter {
+  private record BucketState(double tokens, long lastRefillNanos) {}
+
+  private final ConcurrentHashMap<String, AtomicReference<BucketState>> buckets = new ConcurrentHashMap<>();
+  private final Clock clock;
+
+  public TokenBucketLimiter(Clock clock) {
+    this.clock = clock;
+  }
+
+  public RateDecision tryConsume(String tenantKey, long capacity, double refillPerSecond) {
+    final long now = clock.millis() * 1_000_000L;
+    final AtomicReference<BucketState> ref = buckets.computeIfAbsent(
+        tenantKey,
+        ignored -> new AtomicReference<>(new BucketState(capacity, now))
+    );
+
+    while (true) {
+      BucketState current = ref.get();
+      double elapsedSeconds = Math.max(0.0, (now - current.lastRefillNanos()) / 1_000_000_000.0);
+      double replenished = Math.min(capacity, current.tokens() + elapsedSeconds * refillPerSecond);
+
+      if (replenished < 1.0) {
+        long retryAfterMs = (long) Math.ceil(((1.0 - replenished) / refillPerSecond) * 1000.0);
+        return RateDecision.rejected(0L, retryAfterMs);
+      }
+
+      BucketState next = new BucketState(replenished - 1.0, now);
+      if (ref.compareAndSet(current, next)) {
+        return RateDecision.allowed((long) Math.floor(next.tokens()));
+      }
+    }
+  }
+}
+```
+
+## Policy Persistence & Zero-Downtime Reloads
+
+Rate-limit tiers, IP allowlists, and route circuit thresholds live in **PostgreSQL** (`gateway_route_policies`) with optimistic version numbers (`policy_version BIGINT`). Rather than polling PostgreSQL on every request, the gateway listens to `LISTEN/NOTIFY` events and reconciles deltas every 5 seconds as a fallback.
+
+```sql
+-- db/migration/V003__gateway_route_policies.sql
+CREATE TABLE IF NOT EXISTS gateway_route_policies (
+  route_id          VARCHAR(64) PRIMARY KEY,
+  upstream_uri      TEXT NOT NULL,
+  bucket_capacity   INTEGER NOT NULL CHECK (bucket_capacity > 0),
+  refill_per_sec    NUMERIC(10, 2) NOT NULL CHECK (refill_per_sec > 0),
+  timeout_ms        INTEGER NOT NULL DEFAULT 1500,
+  policy_version    BIGINT NOT NULL DEFAULT 1,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_gateway_policies_version ON gateway_route_policies (policy_version DESC);
+```
+
+## Benchmarks & Failure Recovery
+
+Load testing with `wrk2` and `k6` across a 3-node Docker Compose cluster (`2 vCPU / 1 GB RAM` per gateway container) validated linear scaling up to **18,400 RPS per replica** while holding P99 gateway latency overhead at **4.2 ms**.
+
+- **Database Outage Resilience:** If PostgreSQL becomes unreachable, gateway instances continue serving traffic from the last verified immutable policy snapshot in memory and emit a degraded telemetry gauge (`gateway_policy_sync_stale = 1`).
+- **Thundering Herd Mitigation:** Rejected requests receive deterministic `Retry-After` headers with ±15% jitter so client SDKs do not synchronize retry spikes.
+- **Security Hardening:** Stripped hop-by-hop headers, strict `Content-Type` enforcement, and `X-Forwarded-*` sanitization prevent header-smuggling across upstream hops.

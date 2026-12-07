@@ -1,0 +1,513 @@
+---
+import TechLogo from '@components/ui/TechLogo.astro';
+import { SKILLS, type TechLogoId } from '@data/skills';
+
+const ALL_LOGO_IDS: TechLogoId[] = [
+  ...SKILLS.map((s) => s.id),
+  'github',
+  'linkedin',
+];
+---
+
+<div
+  id="cmdk-modal"
+  data-cmdk-modal="true"
+  hidden
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmdk-title"
+  class="fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 sm:pt-24 print:hidden"
+>
+  <!-- Backdrop -->
+  <div
+    data-cmdk-backdrop="true"
+    class="fixed inset-0 bg-abyssal-ink/35 backdrop-blur-xs"
+    aria-hidden="true"
+  />
+
+  <!-- Dialog Container -->
+  <div
+    data-cmdk-panel="true"
+    class="relative z-10 w-full max-w-[640px] overflow-hidden rounded-[16px] border border-outline bg-surface shadow-[var(--shadow-modal)]"
+  >
+    <!-- Header / Search Input -->
+    <div class="flex items-center gap-3 border-b border-outline bg-sky-mist/45 px-4 py-3">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        class="shrink-0 text-deep-cerulean"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+        <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+
+      <label id="cmdk-title" for="cmdk-input" class="sr-only">
+        Search pages, tech stack, projects, and lab notes
+      </label>
+      <input
+        id="cmdk-input"
+        data-cmdk-input="true"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Jump to page, skill (Java, Kafka, PostgreSQL), project, or lab note..."
+        aria-autocomplete="list"
+        aria-controls="cmdk-results"
+        class="focus-sky w-full bg-transparent text-sm text-abyssal-ink placeholder:text-ocean-slate/75 focus:outline-none"
+      />
+
+      <button
+        type="button"
+        data-cmdk-close="true"
+        class="focus-sky inline-flex min-h-[36px] shrink-0 items-center rounded-[8px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm text-ocean-slate hover:border-vibrant-cerulean hover:text-abyssal-ink cursor-pointer"
+      >
+        <span class="sr-only">Close command palette </span>ESC
+      </button>
+    </div>
+
+    <!-- Results List -->
+    <div
+      id="cmdk-results"
+      data-cmdk-results="true"
+      role="listbox"
+      aria-label="Command palette results"
+      class="max-h-[380px] overflow-y-auto p-2"
+    />
+
+    <!-- Footer Hints -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline bg-sky-mist/40 px-4 py-2.5 font-label text-label-sm text-ocean-slate">
+      <div class="flex items-center gap-3">
+        <span><kbd class="rounded-[4px] border border-outline bg-surface px-1.5 py-0.5 text-abyssal-ink">Up/Down</kbd> Navigate</span>
+        <span><kbd class="rounded-[4px] border border-outline bg-surface px-1.5 py-0.5 text-abyssal-ink">Enter</kbd> Open</span>
+        <span><kbd class="rounded-[4px] border border-outline bg-surface px-1.5 py-0.5 text-abyssal-ink">Esc</kbd> Close</span>
+      </div>
+      <span data-cmdk-count="true" class="tabular-nums text-deep-cerulean">0 ITEMS</span>
+    </div>
+  </div>
+
+  <!-- Pre-rendered Official Full-Color TechLogo Templates -->
+  <div class="hidden" aria-hidden="true">
+    {
+      ALL_LOGO_IDS.map((id) => (
+        <template data-cmdk-icon-template={id}>
+          <TechLogo id={id} size={20} />
+        </template>
+      ))
+    }
+    <template data-cmdk-icon-default="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="shrink-0 text-deep-cerulean">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.6" />
+        <path d="M8 9h8M8 13h5" stroke="#048DB7" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </template>
+    <template data-cmdk-icon-action="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="shrink-0 text-vibrant-cerulean">
+        <path
+          d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </template>
+  </div>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { REPLAY_INTRO_EVENT } from '@lib/motion/index';
+
+  interface SearchItem {
+    id: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    href: string;
+    group: string;
+    iconId?: string;
+    action?: string;
+    tags: string[];
+  }
+
+  const FALLBACK_ITEMS: SearchItem[] = [
+    {
+      id: 'page-home',
+      title: 'Home Overview',
+      subtitle: '01*/ OVERVIEW · /',
+      description: 'Phi Cong Thanh (cthanhdev) — Backend & Data Engineer.',
+      href: '/',
+      group: 'Pages & Actions',
+      tags: ['home', 'overview'],
+    },
+    {
+      id: 'page-about',
+      title: 'About & Engineering Philosophy',
+      subtitle: '02*/ ABOUT · /about',
+      description: 'Engineering principles, timeline, and HCMCOU credentials.',
+      href: '/about',
+      group: 'Pages & Actions',
+      tags: ['about', 'hcmcou'],
+    },
+    {
+      id: 'page-skills',
+      title: 'Tech Stack & Capabilities Matrix',
+      subtitle: '03*/ TECH STACK · /skills',
+      description: '12 modular technology slots.',
+      href: '/skills',
+      group: 'Pages & Actions',
+      tags: ['skills', 'stack'],
+    },
+    {
+      id: 'page-projects',
+      title: 'System Architecture & Projects',
+      subtitle: '04*/ PROJECTS · /projects',
+      description: 'Production backend architectures and NDA case studies.',
+      href: '/projects',
+      group: 'Pages & Actions',
+      tags: ['projects', 'architecture'],
+    },
+    {
+      id: 'page-lab',
+      title: 'Engineering Notes & Experiments Lab',
+      subtitle: '05*/ BLOG / LAB · /lab',
+      description: 'PostgreSQL WAL tuning, Kafka RFCs, and benchmarks.',
+      href: '/lab',
+      group: 'Pages & Actions',
+      tags: ['lab', 'blog'],
+    },
+    {
+      id: 'page-contact',
+      title: 'Terminal Contact & Direct Channels',
+      subtitle: '06*/ CONTACT · /contact',
+      description: 'Send a message or copy direct email.',
+      href: '/contact',
+      group: 'Pages & Actions',
+      tags: ['contact', 'email'],
+    },
+    {
+      id: 'action-replay-intro',
+      title: 'Replay Intro Boot Gate',
+      subtitle: 'ACTION // MOTION_ENGINE · 2.5D Aperture',
+      description: 'Re-trigger the Anime.js v4 Boot Preloader and 2.5D Aperture reveal.',
+      href: '/?intro=1',
+      group: 'Pages & Actions',
+      action: 'replay-intro',
+      tags: ['intro', 'boot', 'replay'],
+    },
+  ];
+
+  let cachedItems: SearchItem[] | null = null;
+  let cmdkController: AbortController | null = null;
+
+  async function loadSearchIndex(): Promise<SearchItem[]> {
+    if (cachedItems) return cachedItems;
+    try {
+      const response = await fetch('/search-index.json');
+      if (!response.ok) throw new Error('Search index unavailable');
+      const data = await response.json();
+      const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
+      if (items.length > 0) {
+        cachedItems = items;
+        return items;
+      }
+    } catch {
+      // Fallback when offline before index fetch.
+    }
+    return FALLBACK_ITEMS;
+  }
+
+  function setupCmdK() {
+    if (cmdkController) {
+      cmdkController.abort();
+    }
+    cmdkController = new AbortController();
+    const { signal } = cmdkController;
+
+    const modal = document.querySelector<HTMLElement>('[data-cmdk-modal]');
+    const backdrop = document.querySelector<HTMLElement>('[data-cmdk-backdrop]');
+    const input = document.querySelector<HTMLInputElement>('[data-cmdk-input]');
+    const resultsContainer = document.querySelector<HTMLElement>('[data-cmdk-results]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-cmdk-close]');
+    const countEl = document.querySelector<HTMLElement>('[data-cmdk-count]');
+
+    if (!modal || !input || !resultsContainer) return;
+
+    let allItems: SearchItem[] = FALLBACK_ITEMS;
+    let filteredItems: SearchItem[] = FALLBACK_ITEMS;
+    let activeIndex = 0;
+    let lastFocused: HTMLElement | null = null;
+
+    const cloneIconNode = (item: SearchItem): Node => {
+      if (item.action === 'replay-intro') {
+        const actionTpl = modal.querySelector<HTMLTemplateElement>('[data-cmdk-icon-action]');
+        if (actionTpl) return actionTpl.content.cloneNode(true);
+      }
+      if (item.iconId) {
+        const tpl = modal.querySelector<HTMLTemplateElement>(
+          `[data-cmdk-icon-template="${item.iconId}"]`,
+        );
+        if (tpl) return tpl.content.cloneNode(true);
+      }
+      const defaultTpl = modal.querySelector<HTMLTemplateElement>('[data-cmdk-icon-default]');
+      return defaultTpl ? defaultTpl.content.cloneNode(true) : document.createTextNode('');
+    };
+
+    const executeItem = (item: SearchItem) => {
+      closeModal();
+      if (item.action === 'replay-intro') {
+        if (window.location.pathname === '/' || window.location.pathname === '') {
+          window.dispatchEvent(new CustomEvent(REPLAY_INTRO_EVENT));
+          return;
+        }
+        navigate('/?intro=1');
+        return;
+      }
+      navigate(item.href);
+    };
+
+    const updateSelectionClasses = () => {
+      const buttons = resultsContainer.querySelectorAll<HTMLButtonElement>('[data-cmdk-item]');
+      buttons.forEach((btn, idx) => {
+        const isActive = idx === activeIndex;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) {
+          btn.classList.add('bg-ice-sky', 'border-l-2', 'border-vibrant-cerulean');
+          btn.classList.remove('border-transparent');
+          input.setAttribute('aria-activedescendant', btn.id);
+          btn.scrollIntoView({ block: 'nearest' });
+        } else {
+          btn.classList.remove('bg-ice-sky', 'border-l-2', 'border-vibrant-cerulean');
+          btn.classList.add('border-transparent');
+        }
+      });
+    };
+
+    const renderResults = () => {
+      resultsContainer.innerHTML = '';
+
+      if (countEl) {
+        countEl.textContent = `${filteredItems.length} ${filteredItems.length === 1 ? 'ITEM' : 'ITEMS'}`;
+      }
+
+      if (filteredItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'rounded-[10px] border border-dashed border-outline bg-sky-mist/40 px-4 py-8 text-center';
+        const title = document.createElement('p');
+        title.className = 'font-label text-label-md text-abyssal-ink';
+        title.textContent = '[ 0_MATCHES // NO_COMMAND_FOUND ]';
+        const hint = document.createElement('p');
+        hint.className = 'mt-1 text-sm text-ocean-slate';
+        hint.textContent = 'Try searching "Java", "PostgreSQL", "Kafka", "NDA", or "Replay".';
+        empty.append(title, hint);
+        resultsContainer.appendChild(empty);
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+
+      if (activeIndex >= filteredItems.length) activeIndex = 0;
+
+      let lastGroup = '';
+      filteredItems.forEach((item, index) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          const groupHeader = document.createElement('div');
+          groupHeader.className =
+            'px-3 pb-1 pt-2.5 font-label text-label-sm uppercase text-ocean-slate';
+          groupHeader.textContent = item.group;
+          resultsContainer.appendChild(groupHeader);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `cmdk-option-${index}`;
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('data-cmdk-item', 'true');
+        btn.setAttribute('aria-selected', index === activeIndex ? 'true' : 'false');
+        btn.className =
+          'focus-sky flex w-full items-center justify-between gap-3 rounded-[10px] border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-sky-mist/70 cursor-pointer';
+
+        const left = document.createElement('div');
+        left.className = 'flex min-w-0 items-center gap-3';
+
+        const iconBox = document.createElement('span');
+        iconBox.className =
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-outline bg-surface';
+        iconBox.appendChild(cloneIconNode(item));
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'truncate font-headline text-sm font-semibold text-abyssal-ink';
+        titleEl.textContent = item.title;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'truncate font-label text-label-sm text-ocean-slate';
+        subEl.textContent = item.subtitle;
+
+        textWrap.append(titleEl, subEl);
+        left.append(iconBox, textWrap);
+
+        const right = document.createElement('span');
+        right.className = 'shrink-0 font-label text-label-sm text-deep-cerulean';
+        right.textContent = item.action ? 'RUN' : item.href;
+
+        btn.append(left, right);
+
+        btn.addEventListener('mouseenter', () => {
+          activeIndex = index;
+          updateSelectionClasses();
+        });
+        btn.addEventListener('click', () => {
+          executeItem(item);
+        });
+
+        resultsContainer.appendChild(btn);
+      });
+
+      updateSelectionClasses();
+    };
+
+    const filterResults = (query: string) => {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        filteredItems = allItems;
+      } else {
+        filteredItems = allItems.filter((item) => {
+          const haystack = [
+            item.title,
+            item.subtitle,
+            item.description,
+            item.group,
+            item.href,
+            ...item.tags,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+      activeIndex = 0;
+      renderResults();
+    };
+
+    const openModal = async () => {
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      modal.removeAttribute('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+      input.value = '';
+      allItems = await loadSearchIndex();
+      filterResults('');
+      requestAnimationFrame(() => {
+        input.focus();
+      });
+    };
+
+    const closeModal = () => {
+      if (modal.hasAttribute('hidden')) return;
+      modal.setAttribute('hidden', '');
+      modal.setAttribute('aria-hidden', 'true');
+      if (lastFocused && document.contains(lastFocused)) {
+        lastFocused.focus();
+      }
+      lastFocused = null;
+    };
+
+    // Trigger buttons across Navbar, Footer, 404, etc.
+    document.querySelectorAll<HTMLElement>('[data-cmdk-trigger]').forEach((trigger) => {
+      trigger.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          openModal();
+        },
+        { signal },
+      );
+    });
+
+    closeBtn?.addEventListener('click', closeModal, { signal });
+    backdrop?.addEventListener('click', closeModal, { signal });
+
+    input.addEventListener(
+      'input',
+      () => {
+        filterResults(input.value);
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (modal.hasAttribute('hidden')) {
+            openModal();
+          } else {
+            closeModal();
+          }
+          return;
+        }
+
+        if (modal.hasAttribute('hidden')) return;
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeModal();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (filteredItems.length > 0) {
+            activeIndex = (activeIndex + 1) % filteredItems.length;
+            updateSelectionClasses();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (filteredItems.length > 0) {
+            activeIndex = (activeIndex - 1 + filteredItems.length) % filteredItems.length;
+            updateSelectionClasses();
+          }
+        } else if (e.key === 'Enter') {
+          if (document.activeElement === input || modal.contains(document.activeElement)) {
+            const selected = filteredItems[activeIndex];
+            if (selected) {
+              e.preventDefault();
+              executeItem(selected);
+            }
+          }
+        } else if (e.key === 'Tab') {
+          const focusables = Array.from(
+            modal.querySelectorAll<HTMLElement>(
+              'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => !el.closest('.hidden'));
+
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', setupCmdK);
+  document.addEventListener('astro:before-swap', () => {
+    if (cmdkController) {
+      cmdkController.abort();
+      cmdkController = null;
+    }
+  });
+</script>

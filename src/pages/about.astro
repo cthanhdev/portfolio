@@ -1,0 +1,401 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import { PROFILE } from '@data/profile';
+import { CREDENTIALS, EXPERIENCE_MILESTONES, TELEMETRY_ASCII_LOG } from '@data/experience';
+---
+
+<BaseLayout
+  title={`About & Philosophy — ${PROFILE.name} (${PROFILE.handle})`}
+  description={`Engineering philosophy, experience timeline, and academic credentials of ${PROFILE.name} (${PROFILE.handle}).`}
+  activeNav="about"
+>
+  <!-- 02*/ ABOUT & PHILOSOPHY HERO -->
+  <section class="border-b border-outline bg-sky-mist/45 dot-matrix-bg">
+    <div class="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <!-- Sub-section Anchor Tabs -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span
+            data-text-scramble="true"
+            class="inline-flex items-center rounded-[6px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean"
+          >
+            02*/ ABOUT &amp; PHILOSOPHY
+          </span>
+          <Chip variant="status">{PROFILE.education.shortName} TRACK</Chip>
+        </div>
+
+        <nav
+          aria-label="About page sections"
+          data-sliding-tabs="true"
+          class="relative inline-flex items-center gap-1 rounded-[12px] border border-outline bg-surface p-1 shadow-[var(--shadow-cerulean-sm)]"
+        >
+          <a
+            href="#philosophy"
+            data-tab-item="true"
+            data-active="true"
+            class="focus-sky rounded-[8px] bg-primary px-3.5 py-1.5 font-label text-label-sm uppercase text-on-primary transition-colors"
+          >
+            Philosophy
+          </a>
+          <a
+            href="#experience"
+            data-tab-item="true"
+            data-active="false"
+            class="focus-sky rounded-[8px] px-3.5 py-1.5 font-label text-label-sm uppercase text-ocean-slate hover:text-abyssal-ink transition-colors"
+          >
+            Experience &amp; Credentials
+          </a>
+        </nav>
+      </div>
+
+      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Left 7 Cols -->
+        <div class="space-y-6 lg:col-span-7">
+          <h1 data-split-heading="true" class="text-display-lg text-abyssal-ink">
+            Systems Thinking from Storage Engine to Edge Gateway.
+          </h1>
+          <p class="text-body-lg text-ocean-slate">
+            {PROFILE.bio}
+          </p>
+          <p class="text-body-md text-ocean-slate">
+            Currently advancing computer science foundations at{' '}
+            <strong class="font-semibold text-abyssal-ink">{PROFILE.education.institution}</strong>,
+            my work centers on predictable latency, explicit failure handling, and observable data
+            infrastructure where every state transition can be audited and replayed safely.
+          </p>
+
+          <blockquote class="rounded-[12px] border border-outline bg-surface px-5 py-4 shadow-[var(--shadow-cerulean-sm)]">
+            <p class="font-headline text-lg font-semibold text-abyssal-ink">
+              &ldquo;{PROFILE.telemetry.quote}&rdquo;
+            </p>
+            <footer class="mt-1.5 font-label text-label-sm uppercase text-deep-cerulean">
+              — {PROFILE.telemetry.quoteAuthor}
+            </footer>
+          </blockquote>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <Button href="/projects" variant="primary" magnetic={true}>
+              Inspect System Case Studies
+              <span aria-hidden="true">-&gt;</span>
+            </Button>
+            <Button href="/resume" variant="secondary">
+              View Printable CV
+            </Button>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: 2.5D Technical Dossier Card -->
+        <div class="lg:col-span-5">
+          <Card25D
+            offsetBackplate={true}
+            tilt={true}
+            spotlight={true}
+            borderBeam={true}
+            padding="none"
+          >
+            <div class="flex items-center justify-between border-b border-outline bg-sky-mist/75 px-4 py-2.5 rounded-t-[11px]">
+              <span class="font-label text-label-sm uppercase text-abyssal-ink">
+                PROFILE.SPEC // CTHANHDEV
+              </span>
+              <span class="font-label text-label-sm text-deep-cerulean">REV_2026</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Radar SVG Schematic -->
+              <div class="rounded-[10px] border border-outline/80 bg-sky-mist/35 p-3">
+                <svg
+                  data-schematic="true"
+                  viewBox="0 0 360 150"
+                  fill="none"
+                  role="img"
+                  aria-label="Engineering capability radar schematic"
+                  class="w-full h-auto"
+                >
+                  <circle cx="180" cy="75" r="58" stroke="#98cfe3" stroke-width="1" />
+                  <circle cx="180" cy="75" r="38" stroke="#98cfe3" stroke-width="1" stroke-dasharray="4 4" />
+                  <circle cx="180" cy="75" r="18" stroke="#048db7" stroke-width="1" />
+                  <line x1="110" y1="75" x2="250" y2="75" stroke="#d0ecf7" stroke-width="1" />
+                  <line x1="180" y1="10" x2="180" y2="140" stroke="#d0ecf7" stroke-width="1" />
+                  <polygon
+                    points="180,22 232,62 214,120 140,114 128,58"
+                    fill="rgba(4,141,183,0.12)"
+                    stroke="#048db7"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    data-beam-path="true"
+                    d="M180,22 L232,62 L214,120 L140,114 L128,58 Z"
+                    stroke="#036F92"
+                    stroke-width="1.5"
+                  />
+                  <text x="180" y="14" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">JAVA / SPRING</text>
+                  <text x="272" y="64" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">KAFKA</text>
+                  <text x="255" y="128" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">POSTGRESQL</text>
+                  <text x="98" y="122" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">AIRFLOW / SPARK</text>
+                  <text x="84" y="60" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">DOCKER / LINUX</text>
+                </svg>
+              </div>
+
+              <!-- Key-Value Spec List -->
+              <dl class="divide-y divide-outline/60 text-sm">
+                <div class="flex items-start justify-between gap-4 py-2">
+                  <dt class="font-label text-label-sm uppercase text-ocean-slate">IDENTITY</dt>
+                  <dd class="text-right font-medium text-abyssal-ink">
+                    {PROFILE.name} ({PROFILE.handle})
+                  </dd>
+                </div>
+                <div class="flex items-start justify-between gap-4 py-2">
+                  <dt class="font-label text-label-sm uppercase text-ocean-slate">ROLE</dt>
+                  <dd class="text-right font-medium text-abyssal-ink">{PROFILE.role}</dd>
+                </div>
+                <div class="flex items-start justify-between gap-4 py-2">
+                  <dt class="font-label text-label-sm uppercase text-ocean-slate">UNIVERSITY</dt>
+                  <dd class="text-right font-medium text-abyssal-ink">
+                    {PROFILE.education.shortName} · Ho Chi Minh City
+                  </dd>
+                </div>
+                <div class="flex items-start justify-between gap-4 py-2">
+                  <dt class="font-label text-label-sm uppercase text-ocean-slate">FOCUS</dt>
+                  <dd class="text-right font-medium text-abyssal-ink">
+                    Distributed APIs &amp; Data Pipelines
+                  </dd>
+                </div>
+                <div class="flex items-start justify-between gap-4 py-2">
+                  <dt class="font-label text-label-sm uppercase text-ocean-slate">LOCATION</dt>
+                  <dd class="text-right font-label text-label-sm text-deep-cerulean tabular-nums">
+                    {PROFILE.telemetry.timezone}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </Card25D>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02.1*/ ENGINEERING PRINCIPLES -->
+  <section id="philosophy" class="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 scroll-mt-24">
+    <div class="mb-8 space-y-2">
+      <span
+        data-text-scramble="true"
+        class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+      >
+        02.1*/ ENGINEERING PRINCIPLES
+      </span>
+      <h2 class="text-headline-lg text-abyssal-ink">Architectural Guarantees</h2>
+    </div>
+
+    <div data-stagger-grid="true" class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        PROFILE.principles.map((principle) => (
+          <div data-stagger-item="true" class="h-full">
+            <Card25D offsetBackplate={true} tilt={true} spotlight={true} padding="md" class="h-full">
+              <div class="flex h-full flex-col justify-between gap-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                      {principle.code}
+                    </span>
+                    <Chip variant="status">{principle.metric}</Chip>
+                  </div>
+                  <h3 class="font-headline text-headline-sm text-abyssal-ink">
+                    {principle.title}
+                  </h3>
+                  <p class="text-body-md text-ocean-slate">{principle.summary}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 border-t border-outline/70 pt-3">
+                  {principle.tags.map((tag) => (
+                    <Chip variant="tag">{tag}</Chip>
+                  ))}
+                </div>
+              </div>
+            </Card25D>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 02.2*/ EXPERIENCE & ARCHITECTURAL TIMELINE -->
+  <section id="experience" class="border-t border-outline bg-sky-mist/30 py-14 sm:py-16 scroll-mt-24">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 space-y-2">
+        <span
+          data-text-scramble="true"
+          class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+        >
+          02.2*/ EXPERIENCE &amp; MILESTONES
+        </span>
+        <h2 class="text-headline-lg text-abyssal-ink">Engineering &amp; Academic Trajectory</h2>
+      </div>
+
+      <!-- Vertical Architectural Timeline with 1.5px #98cfe3 contour line & 45deg diamond markers -->
+      <div class="relative pl-8 sm:pl-10">
+        <div
+          aria-hidden="true"
+          class="absolute bottom-2 left-3 top-2 w-[1.5px] bg-outline sm:left-4"
+        />
+
+        <div data-stagger-grid="true" class="space-y-8">
+          {
+            EXPERIENCE_MILESTONES.map((item) => (
+              <div data-stagger-item="true" class="relative">
+                <!-- Rotated 45deg diamond marker -->
+                <span
+                  aria-hidden="true"
+                  class="absolute -left-[25px] top-6 h-3.5 w-3.5 rotate-45 border-2 border-vibrant-cerulean bg-surface shadow-[var(--shadow-cerulean-sm)] sm:-left-[29px]"
+                />
+                <Card25D offsetBackplate={false} tilt={true} spotlight={true} padding="md">
+                  <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                          {item.code}
+                        </span>
+                        <span class="text-outline" aria-hidden="true">·</span>
+                        <span class="font-label text-label-sm uppercase text-ocean-slate tabular-nums">
+                          {item.period}
+                        </span>
+                      </div>
+                      <Chip variant="status">{item.type}</Chip>
+                    </div>
+
+                    <div>
+                      <h3 class="font-headline text-headline-md text-abyssal-ink">{item.role}</h3>
+                      <p class="mt-1 font-label text-label-sm uppercase text-deep-cerulean">
+                        {item.organization} — {item.location}
+                      </p>
+                    </div>
+
+                    <p class="text-body-md text-ocean-slate">{item.summary}</p>
+
+                    <ul class="space-y-1.5 text-body-md text-abyssal-ink">
+                      {item.outcomes.map((outcome) => (
+                        <li class="flex items-start gap-2.5">
+                          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+                          <span>{outcome}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div class="flex flex-wrap gap-2 border-t border-outline/70 pt-3">
+                      {item.stack.map((tech) => (
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-outline/80 bg-sky-mist/45 px-2.5 py-1 font-label text-label-sm text-abyssal-ink">
+                          <TechLogo id={tech} size={15} />
+                          <span>{tech}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </Card25D>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 02.3*/ CREDENTIALS & EDUCATION -->
+      <div class="mt-16 space-y-6">
+        <div class="space-y-2">
+          <span
+            data-text-scramble="true"
+            class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+          >
+            02.3*/ CREDENTIALS &amp; EDUCATION
+          </span>
+          <h2 class="text-headline-md text-abyssal-ink">Academic Track &amp; Verified Specializations</h2>
+        </div>
+
+        <div data-stagger-grid="true" class="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {
+            CREDENTIALS.map((cred) => (
+              <div data-stagger-item="true" class="h-full">
+                <Card25D offsetBackplate={false} tilt={true} spotlight={true} padding="md" class="h-full">
+                  <div class="flex h-full flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                          {cred.code}
+                        </span>
+                        <Chip variant={cred.status === 'VERIFIED' ? 'status' : 'cached'}>
+                          {cred.status}
+                        </Chip>
+                      </div>
+                      <h3 class="font-headline text-headline-sm text-abyssal-ink">{cred.title}</h3>
+                      <p class="font-label text-label-sm text-ocean-slate">
+                        {cred.issuer} · {cred.year}
+                      </p>
+                    </div>
+                    <p class="text-body-md text-ocean-slate">{cred.detail}</p>
+                  </div>
+                </Card25D>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 02.4*/ ASCII TELEMETRY LOG -->
+      <div class="mt-14 space-y-4">
+        <span
+          data-text-scramble="true"
+          class="inline-block font-label text-label-sm uppercase text-deep-cerulean"
+        >
+          02.4*/ NODE TELEMETRY LOG
+        </span>
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Node telemetry log"
+          class="focus-sky overflow-x-auto rounded-[12px] border border-outline bg-surface p-5 shadow-[var(--shadow-cerulean-sm)]"
+        >
+          <pre class="font-label text-xs leading-relaxed text-abyssal-ink sm:text-[13px]"><code>{TELEMETRY_ASCII_LOG.join('\n')}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  let aboutTabsAbort: AbortController | null = null;
+
+  function initAboutTabs() {
+    aboutTabsAbort?.abort();
+    const controller = new AbortController();
+    aboutTabsAbort = controller;
+
+    const tabLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('[data-sliding-tabs] [data-tab-item]'),
+    );
+    if (tabLinks.length === 0) return;
+
+    const setActiveTab = (activeLink: HTMLAnchorElement) => {
+      for (const link of tabLinks) {
+        const isActive = link === activeLink;
+        link.setAttribute('data-active', isActive ? 'true' : 'false');
+        if (isActive) {
+          link.classList.add('bg-primary', 'text-on-primary');
+          link.classList.remove('text-ocean-slate');
+        } else {
+          link.classList.remove('bg-primary', 'text-on-primary');
+          link.classList.add('text-ocean-slate');
+        }
+      }
+    };
+
+    for (const link of tabLinks) {
+      link.addEventListener('click', () => setActiveTab(link), { signal: controller.signal });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initAboutTabs);
+  document.addEventListener('astro:before-swap', () => {
+    aboutTabsAbort?.abort();
+    aboutTabsAbort = null;
+  });
+</script>

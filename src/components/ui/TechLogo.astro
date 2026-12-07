@@ -1,0 +1,270 @@
+---
+import {
+  siSpringboot,
+  siSpringsecurity,
+  siPostgresql,
+  siApachekafka,
+  siApachespark,
+  siDocker,
+  siGithubactions,
+  siGithub,
+} from 'simple-icons';
+import type { TechLogoId } from '@data/skills';
+
+export interface Props {
+  id: TechLogoId | string;
+  size?: number;
+  class?: string;
+  decorative?: boolean;
+}
+
+const {
+  id,
+  size = 28,
+  class: className = '',
+  decorative = true,
+} = Astro.props;
+
+const ALIAS_MAP: Record<string, TechLogoId> = {
+  java: 'java',
+  'spring-boot': 'spring-boot',
+  'spring boot': 'spring-boot',
+  'spring-security': 'spring-security',
+  'spring security': 'spring-security',
+  python: 'python',
+  postgresql: 'postgresql',
+  postgres: 'postgresql',
+  sql: 'sql',
+  'apache-kafka': 'apache-kafka',
+  'apache kafka': 'apache-kafka',
+  kafka: 'apache-kafka',
+  'apache-airflow': 'apache-airflow',
+  'apache airflow': 'apache-airflow',
+  airflow: 'apache-airflow',
+  'apache-spark': 'apache-spark',
+  'apache spark': 'apache-spark',
+  spark: 'apache-spark',
+  docker: 'docker',
+  'github-actions': 'github-actions',
+  'github actions': 'github-actions',
+  linux: 'linux',
+  github: 'github',
+  linkedin: 'linkedin',
+};
+
+const LABEL_MAP: Record<TechLogoId, string> = {
+  java: 'Java',
+  'spring-boot': 'Spring Boot',
+  'spring-security': 'Spring Security',
+  python: 'Python',
+  postgresql: 'PostgreSQL',
+  sql: 'SQL',
+  'apache-kafka': 'Apache Kafka',
+  'apache-airflow': 'Apache Airflow',
+  'apache-spark': 'Apache Spark',
+  docker: 'Docker',
+  'github-actions': 'GitHub Actions',
+  linux: 'Linux',
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
+};
+
+const normalizedKey = ALIAS_MAP[id.trim().toLowerCase()];
+const label = normalizedKey ? LABEL_MAP[normalizedKey] : id;
+
+const SIMPLE_ICON_MAP: Partial<Record<TechLogoId, { path: string; hex: string }>> = {
+  'spring-boot': { path: siSpringboot.path, hex: `#${siSpringboot.hex}` },
+  'spring-security': { path: siSpringsecurity.path, hex: `#${siSpringsecurity.hex}` },
+  postgresql: { path: siPostgresql.path, hex: `#${siPostgresql.hex}` },
+  'apache-kafka': { path: siApachekafka.path, hex: `#${siApachekafka.hex}` },
+  'apache-spark': { path: siApachespark.path, hex: `#${siApachespark.hex}` },
+  docker: { path: siDocker.path, hex: `#${siDocker.hex}` },
+  'github-actions': { path: siGithubactions.path, hex: `#${siGithubactions.hex}` },
+  github: { path: siGithub.path, hex: `#${siGithub.hex}` },
+};
+
+const simpleIcon = normalizedKey ? SIMPLE_ICON_MAP[normalizedKey] : undefined;
+const a11yProps = decorative
+  ? { 'aria-hidden': 'true' as const }
+  : { role: 'img' as const, 'aria-label': label };
+---
+
+{
+  normalizedKey === 'java' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Official Java dual-tone steam (#E76F00) & coffee cup (#5382A1) */}
+      <path
+        d="M11.6 2.1c.6 1.5-1.9 2.6-2.2 4.1-.3 1.2.6 2.2 1.7 3-.9-1.1-.8-2.1-.1-3.1.8-1.1 2.2-2.1.6-4Z"
+        fill="#E76F00"
+      />
+      <path
+        d="M14.7 3.2c.4 1.2-1.4 2.1-1.6 3.3-.2.9.5 1.7 1.3 2.3-.6-.9-.5-1.7.1-2.5.6-.8 1.5-1.6.2-3.1Z"
+        fill="#F89820"
+      />
+      <path
+        d="M7.2 11.4h8.3v2.3c0 2.1-1.7 3.8-3.8 3.8h-.7c-2.1 0-3.8-1.7-3.8-3.8v-2.3Z"
+        fill="#5382A1"
+      />
+      <path
+        d="M15.5 11.9h1.6c1.2 0 2.1.9 2.1 2.1 0 1.2-.9 2.1-2.1 2.1h-1.6v-1.2h1.4c.5 0 .9-.4.9-.9s-.4-.9-.9-.9h-1.4v-1.2Z"
+        fill="#5382A1"
+      />
+      <path
+        d="M5.2 18.8c3.9.9 8.7.9 12.6 0 .4-.1.7.4.3.7-2.2 1.4-10.9 1.4-13.2 0-.4-.3-.1-.8.3-.7Z"
+        fill="#5382A1"
+      />
+      <path
+        d="M6.8 20.8c3.1.7 6.7.7 9.8 0 .3-.1.5.3.2.5-1.8 1-8.4 1-10.2 0-.3-.2-.1-.6.2-.5Z"
+        fill="#E76F00"
+      />
+    </svg>
+  ) : normalizedKey === 'python' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Official Python two-snake blue (#3776AB) & yellow (#FFD43B) */}
+      <path
+        d="M11.914 2C6.843 2 7.16 4.198 7.16 4.198l.006 2.278h4.84v.684H5.243S2 6.793 2 11.918c0 5.124 2.83 4.943 2.83 4.943h1.689v-2.378s-.091-2.83 2.785-2.83h4.797s2.695.044 2.695-2.605V4.648S17.205 2 11.914 2Zm-2.66 1.529a.87.87 0 1 1 0 1.74.87.87 0 0 1 0-1.74Z"
+        fill="#3776AB"
+      />
+      <path
+        d="M12.086 22c5.071 0 4.754-2.198 4.754-2.198l-.006-2.278h-4.84v-.684h6.763S22 17.207 22 12.082c0-5.124-2.83-4.943-2.83-4.943h-1.689v2.378s.091 2.83-2.785 2.83H9.899s-2.695-.044-2.695 2.605v4.4S6.795 22 12.086 22Zm2.66-1.529a.87.87 0 1 1 0-1.74.87.87 0 0 1 0 1.74Z"
+        fill="#FFD43B"
+      />
+    </svg>
+  ) : normalizedKey === 'apache-airflow' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Official 4-blade multi-color Apache Airflow pinwheel */}
+      <path
+        d="M12 12c0-4.2 2.4-7.8 6.4-9.3 1.4 3.4 1.1 7.2-1.8 9.3H12Z"
+        fill="#017CEE"
+      />
+      <path
+        d="M12 12c4.2 0 7.8 2.4 9.3 6.4-3.4 1.4-7.2 1.1-9.3-1.8V12Z"
+        fill="#17A94E"
+      />
+      <path
+        d="M12 12c0 4.2-2.4 7.8-6.4 9.3-1.4-3.4-1.1-7.2 1.8-9.3H12Z"
+        fill="#E43921"
+      />
+      <path
+        d="M12 12c-4.2 0-7.8-2.4-9.3-6.4 3.4-1.4 7.2-1.1 9.3 1.8V12Z"
+        fill="#00ADEE"
+      />
+      <circle cx="12" cy="12" r="2.1" fill="#072A3A" />
+    </svg>
+  ) : normalizedKey === 'sql' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Multi-tone relational cylinder + SQL emblem */}
+      <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" fill="#38BDF8" />
+      <path
+        d="M4.5 5.5v4.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V5.5c0 1.55-3.36 2.8-7.5 2.8S4.5 7.05 4.5 5.5Z"
+        fill="#048DB7"
+      />
+      <path
+        d="M4.5 10.5v4.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-4.5c0 1.55-3.36 2.8-7.5 2.8s-7.5-1.25-7.5-2.8Z"
+        fill="#036F92"
+      />
+      <rect x="4.5" y="15.2" width="15" height="6.2" rx="2" fill="#072A3A" />
+      <text
+        x="12"
+        y="19.8"
+        text-anchor="middle"
+        fill="#FFFFFF"
+        font-family="JetBrains Mono, monospace"
+        font-size="4.8"
+        font-weight="700"
+      >
+        SQL
+      </text>
+    </svg>
+  ) : normalizedKey === 'linux' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Multi-color Tux Penguin */}
+      <path
+        d="M12 2.2c-2.4 0-3.8 1.9-3.8 4.4 0 1.4-.4 2.5-1.3 4.1-1 1.7-1.6 3.5-1.4 5.3.2 1.7 1.3 3.2 3.1 3.9h6.8c1.8-.7 2.9-2.2 3.1-3.9.2-1.8-.4-3.6-1.4-5.3-.9-1.6-1.3-2.7-1.3-4.1 0-2.5-1.4-4.4-3.8-4.4Z"
+        fill="#181717"
+      />
+      <ellipse cx="12" cy="14.2" rx="4.1" ry="4.9" fill="#FFFFFF" />
+      <circle cx="10.4" cy="6.4" r="1.1" fill="#FFFFFF" />
+      <circle cx="13.6" cy="6.4" r="1.1" fill="#FFFFFF" />
+      <circle cx="10.6" cy="6.5" r="0.5" fill="#181717" />
+      <circle cx="13.4" cy="6.5" r="0.5" fill="#181717" />
+      <path d="M9.6 8.3c1.5-.8 3.3-.8 4.8 0-.8 1.4-1.6 1.9-2.4 1.9s-1.6-.5-2.4-1.9Z" fill="#FCC624" />
+      <ellipse cx="8.3" cy="19.9" rx="2.5" ry="1.3" fill="#FCC624" />
+      <ellipse cx="15.7" cy="19.9" rx="2.5" ry="1.3" fill="#FCC624" />
+    </svg>
+  ) : normalizedKey === 'linkedin' ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      {/* Official LinkedIn #0A66C2 mark */}
+      <rect x="2" y="2" width="20" height="20" rx="3.2" fill="#0A66C2" />
+      <path
+        d="M7.95 9.8H5.35v8.85h2.6V9.8ZM6.65 5.45a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM18.65 13.45c0-2.4-1.3-3.9-3.45-3.9-1.5 0-2.3.8-2.7 1.4v-1.15h-2.5c.05.75 0 8.85 0 8.85h2.5v-4.95c0-.3.02-.55.1-.75.22-.55.72-1.1 1.55-1.1 1.1 0 1.55.85 1.55 2.05v4.75h2.55v-5.2h.4Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  ) : simpleIcon ? (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={simpleIcon.hex}
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      <path d={simpleIcon.path} />
+    </svg>
+  ) : (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      class:list={['shrink-0', className]}
+      {...a11yProps}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="#048DB7" />
+      <path d="M8 9l3 3-3 3M13 15h3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  )
+}

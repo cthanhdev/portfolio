@@ -1,0 +1,186 @@
+---
+import Alert from '@components/ui/Alert.astro';
+import Button from '@components/ui/Button.astro';
+---
+
+<div
+  id="offline-banner-region"
+  data-offline-banner="true"
+  hidden
+  aria-hidden="true"
+  class="mx-auto mt-3 max-w-[1280px] px-4 sm:px-6 print:hidden"
+>
+  <Alert
+    variant="offline"
+    code="OFFLINE_CACHE"
+    title="CONNECTION LOST — VIEWING CACHED PORTFOLIO SNAPSHOT"
+  >
+    <p class="text-sm text-abyssal-ink">
+      Static case studies, architecture diagrams, and cached search routes remain browsable.
+      Network-dependent submission controls are temporarily paused.
+    </p>
+    <div slot="actions" class="mt-2 sm:mt-0">
+      <Button
+        variant="secondary"
+        size="sm"
+        data-offline-reconnect="true"
+        class="border-vibrant-cerulean bg-surface text-deep-cerulean hover:bg-sky-mist"
+      >
+        Reconnect
+      </Button>
+    </div>
+  </Alert>
+</div>
+
+<script>
+  import { PROFILE } from '@data/profile';
+
+  let offlineController: AbortController | null = null;
+  let forceOfflineOverride = false;
+
+  function isSimulatedOffline(): boolean {
+    if (forceOfflineOverride) return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('offline') === '1';
+  }
+
+  function computeIsOffline(): boolean {
+    return isSimulatedOffline() || (typeof navigator !== 'undefined' && navigator.onLine === false);
+  }
+
+  function applyNetworkState(offline: boolean) {
+    const banner = document.querySelector<HTMLElement>('[data-offline-banner]');
+    if (banner) {
+      if (offline) {
+        banner.removeAttribute('hidden');
+        banner.setAttribute('aria-hidden', 'false');
+      } else {
+        banner.setAttribute('hidden', '');
+        banner.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    // Synchronize Navbar & Mobile Drawer status pills
+    document.querySelectorAll<HTMLElement>('[data-network-status-pill]').forEach((pill) => {
+      const label = pill.querySelector<HTMLElement>('[data-network-status-label]');
+      const dot = pill.querySelector<HTMLElement>('[data-network-status-dot]');
+
+      if (offline) {
+        if (label) label.textContent = 'OFFLINE CACHE';
+        pill.classList.remove('bg-sky-mist', 'border-outline', 'text-abyssal-ink');
+        pill.classList.add('bg-ice-sky', 'border-vibrant-cerulean', 'text-deep-cerulean');
+        if (dot) {
+          dot.classList.remove('bg-vibrant-cerulean');
+          dot.classList.add('bg-deep-cerulean');
+        }
+      } else {
+        if (label) label.textContent = PROFILE.telemetry.availabilityCode;
+        pill.classList.add('bg-sky-mist', 'border-outline', 'text-abyssal-ink');
+        pill.classList.remove('bg-ice-sky', 'border-vibrant-cerulean', 'text-deep-cerulean');
+        if (dot) {
+          dot.classList.add('bg-vibrant-cerulean');
+          dot.classList.remove('bg-deep-cerulean');
+        }
+      }
+    });
+
+    // Dim/disable controls marked with [data-requires-network]
+    document.querySelectorAll<HTMLElement>('[data-requires-network]').forEach((control) => {
+      if (offline) {
+        if (!control.dataset.networkOriginalDisabled) {
+          control.dataset.networkOriginalDisabled =
+            'disabled' in control && (control as HTMLButtonElement).disabled ? 'true' : 'false';
+        }
+        control.classList.add('opacity-50', 'pointer-events-none');
+        control.setAttribute('aria-disabled', 'true');
+        control.dataset.offlineLocked = 'true';
+        if ('disabled' in control) {
+          (control as HTMLButtonElement | HTMLInputElement).disabled = true;
+        }
+
+        // Attach inline REQUIRES NETWORK badge if not already present nearby
+        const parent = control.parentElement;
+        if (parent && !parent.querySelector('[data-offline-requires-badge]')) {
+          const badge = document.createElement('span');
+          badge.setAttribute('data-offline-requires-badge', 'true');
+          badge.className =
+            'ml-2 inline-flex items-center rounded-[4px] border border-outline bg-ice-sky px-2 py-0.5 font-label text-label-sm uppercase text-deep-cerulean';
+          badge.textContent = 'REQUIRES NETWORK';
+          control.insertAdjacentElement('afterend', badge);
+        }
+      } else if (control.dataset.offlineLocked === 'true') {
+        control.classList.remove('opacity-50', 'pointer-events-none');
+        control.removeAttribute('aria-disabled');
+        delete control.dataset.offlineLocked;
+        if ('disabled' in control && control.dataset.networkOriginalDisabled !== 'true') {
+          (control as HTMLButtonElement | HTMLInputElement).disabled = false;
+        }
+        delete control.dataset.networkOriginalDisabled;
+
+        const parent = control.parentElement;
+        parent?.querySelectorAll('[data-offline-requires-badge]').forEach((b) => b.remove());
+      }
+    });
+  }
+
+  function setupOfflineMonitor() {
+    if (offlineController) {
+      offlineController.abort();
+    }
+    offlineController = new AbortController();
+    const { signal } = offlineController;
+
+    forceOfflineOverride = false;
+    applyNetworkState(computeIsOffline());
+
+    window.addEventListener(
+      'offline',
+      () => {
+        applyNetworkState(true);
+      },
+      { signal },
+    );
+
+    window.addEventListener(
+      'online',
+      () => {
+        applyNetworkState(computeIsOffline());
+      },
+      { signal },
+    );
+
+    const reconnectBtn = document.querySelector<HTMLButtonElement>('[data-offline-reconnect]');
+    reconnectBtn?.addEventListener(
+      'click',
+      async () => {
+        if (isSimulatedOffline()) {
+          forceOfflineOverride = true;
+          const url = new URL(window.location.href);
+          url.searchParams.delete('offline');
+          window.history.replaceState({}, '', url.toString());
+        }
+
+        if (navigator.onLine === false) {
+          applyNetworkState(true);
+          return;
+        }
+
+        try {
+          const res = await fetch('/search-index.json', { method: 'HEAD', cache: 'no-store' });
+          applyNetworkState(!res.ok);
+        } catch {
+          applyNetworkState(true);
+        }
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', setupOfflineMonitor);
+  document.addEventListener('astro:before-swap', () => {
+    if (offlineController) {
+      offlineController.abort();
+      offlineController = null;
+    }
+  });
+</script>

@@ -1,0 +1,69 @@
+---
+import BorderBeam from './BorderBeam.astro';
+
+export interface Props {
+  as?: 'div' | 'article' | 'section' | 'a';
+  href?: string;
+  offsetBackplate?: boolean;
+  tilt?: boolean;
+  spotlight?: boolean;
+  borderBeam?: boolean;
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  class?: string;
+  surfaceClass?: string;
+  [key: string]: unknown;
+}
+
+const {
+  as = 'div',
+  href,
+  offsetBackplate = true,
+  tilt = true,
+  spotlight = true,
+  borderBeam = false,
+  padding = 'md',
+  class: className = '',
+  surfaceClass = '',
+  ...rest
+} = Astro.props;
+
+const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  none: '',
+  sm: 'p-4',
+  md: 'p-5 sm:p-6',
+  lg: 'p-6 sm:p-8',
+};
+
+const Tag = href ? 'a' : as;
+---
+
+<div
+  class:list={['relative group/card25d', className]}
+  data-tilt-card={tilt ? 'true' : undefined}
+  {...rest}
+>
+  {
+    offsetBackplate && (
+      <div
+        aria-hidden="true"
+        data-tilt-backplate={tilt ? 'true' : undefined}
+        class="pointer-events-none absolute inset-0 translate-x-[6px] translate-y-[6px] rounded-[12px] border border-outline bg-sky-mist/55 transition-transform duration-300 ease-out group-hover/card25d:translate-x-[8px] group-hover/card25d:translate-y-[8px]"
+      />
+    )
+  }
+
+  <Tag
+    href={href}
+    data-spotlight={spotlight ? 'true' : undefined}
+    class:list={[
+      'relative z-10 block h-full rounded-[12px] border border-outline bg-surface text-abyssal-ink shadow-[var(--shadow-cerulean-sm)] transition-all duration-200',
+      'group-hover/card25d:border-vibrant-cerulean group-hover/card25d:shadow-[var(--shadow-cerulean-md)]',
+      href ? 'focus-sky' : '',
+      paddingClasses[padding],
+      surfaceClass,
+    ]}
+  >
+    {borderBeam && <BorderBeam />}
+    <slot />
+  </Tag>
+</div>

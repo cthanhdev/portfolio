@@ -1,0 +1,68 @@
+---
+export interface Props {
+  variant?: 'filter' | 'status' | 'tag' | 'nda' | 'cached';
+  pressed?: boolean;
+  href?: string;
+  interactive?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = 'tag',
+  pressed = false,
+  href,
+  interactive = variant === 'filter',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const base =
+  'inline-flex items-center gap-1.5 rounded-full font-label text-label-sm uppercase tracking-[0.06em] transition-colors duration-150 select-none';
+
+const variantStyles: Record<NonNullable<Props['variant']>, string> = {
+  filter: pressed
+    ? 'min-h-[36px] px-3.5 py-1.5 bg-primary text-on-primary border border-primary cursor-pointer focus-sky'
+    : 'min-h-[36px] px-3.5 py-1.5 bg-surface text-ocean-slate border border-outline hover:bg-sky-mist hover:text-abyssal-ink hover:border-vibrant-cerulean cursor-pointer focus-sky',
+  status:
+    'px-2.5 py-1 bg-sky-mist text-abyssal-ink border border-outline',
+  tag:
+    'px-2.5 py-1 bg-sky-mist/80 text-ocean-slate border border-outline/80',
+  nda:
+    'px-2.5 py-1 bg-ice-sky text-abyssal-ink border border-vibrant-cerulean',
+  cached:
+    'px-2.5 py-1 bg-ice-sky text-deep-cerulean border border-vibrant-cerulean',
+};
+
+const classes = [base, variantStyles[variant], className].filter(Boolean).join(' ');
+---
+
+{
+  href ? (
+    <a href={href} class:list={[classes, 'focus-sky']} {...rest}>
+      {variant === 'status' && (
+        <span class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+      )}
+      <slot />
+    </a>
+  ) : interactive ? (
+    <button
+      type="button"
+      aria-pressed={variant === 'filter' ? pressed : undefined}
+      class={classes}
+      {...rest}
+    >
+      {variant === 'status' && (
+        <span class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+      )}
+      <slot />
+    </button>
+  ) : (
+    <span class={classes} {...rest}>
+      {variant === 'status' && (
+        <span class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+      )}
+      <slot />
+    </span>
+  )
+}

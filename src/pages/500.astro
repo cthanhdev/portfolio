@@ -1,0 +1,118 @@
+---
+export const prerender = false;
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Alert from '@components/ui/Alert.astro';
+import Button from '@components/ui/Button.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import { PROFILE } from '@data/profile';
+---
+
+<BaseLayout
+  title={`500 Edge Runtime Fault — ${PROFILE.name} (${PROFILE.handle})`}
+  description="Simulated or unexpected server runtime error recovery page for cthanhdev portfolio."
+  activeNav="none"
+>
+  <section class="relative overflow-hidden border-b border-outline bg-sky-mist/45 dot-matrix-bg py-14 sm:py-20">
+    <!-- Broken Circuit Wireframe Background -->
+    <svg
+      aria-hidden="true"
+      data-schematic="true"
+      viewBox="0 0 1200 520"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      class="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+    >
+      <path d="M80 140 H440 L480 180 H560" stroke="#98cfe3" stroke-width="1.25" />
+      <path d="M640 180 H760 L820 120 H1120" stroke="#B42318" stroke-width="1.25" stroke-dasharray="6 6" />
+      <path d="M120 380 H500 L540 340 H580" stroke="#98cfe3" stroke-width="1.25" />
+      <path d="M620 340 H740 L800 400 H1100" stroke="#98cfe3" stroke-width="1.25" stroke-dasharray="4 6" />
+    </svg>
+
+    <div class="relative z-10 mx-auto max-w-3xl space-y-6 px-4 sm:px-6">
+      <Alert
+        variant="error"
+        code="HTTP 500 · EDGE_RUNTIME_FAULT"
+        title="Upstream Execution Exception Detected"
+      >
+        An unexpected fault interrupted request execution. Telemetry has been isolated to prevent
+        cascading state corruption.
+      </Alert>
+
+      <Card25D offsetBackplate={true} tilt={true} spotlight={true} padding="lg">
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="font-label text-label-sm uppercase text-alert-crimson">
+              FAULT_RECOVERY // CIRCUIT_OPEN
+            </span>
+            <span class="font-label text-label-sm uppercase text-ocean-slate">
+              {PROFILE.telemetry.timezone}
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <h1 class="text-headline-lg text-abyssal-ink">Service Handler Interrupted</h1>
+            <p class="text-body-md text-ocean-slate">
+              Retry the request below, return to the static overview, or contact{' '}
+              <strong class="font-semibold text-abyssal-ink">{PROFILE.name}</strong> directly via
+              email fallback.
+            </p>
+          </div>
+
+          <!-- Diagnostic Trace Box -->
+          <div class="rounded-[10px] border border-outline bg-sky-mist/45 p-4 font-label text-xs leading-relaxed text-abyssal-ink">
+            <p><span class="text-deep-cerulean">TRACE_ID:</span> tr_cthanh_edge_500_recovery</p>
+            <p><span class="text-deep-cerulean">NODE_HOST:</span> hcmc-vn.cthanhdev.local ({PROFILE.telemetry.coordinates})</p>
+            <p><span class="text-deep-cerulean">STATUS:</span> HTTP 500 · CIRCUIT_ISOLATED</p>
+            <p>
+              <span class="text-deep-cerulean">FALLBACK_EMAIL:</span>{' '}
+              <a
+                href={`mailto:${PROFILE.contact.email}`}
+                class="underline decoration-vibrant-cerulean underline-offset-2 hover:text-deep-cerulean"
+              >
+                {PROFILE.contact.email}
+              </a>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <Button id="error-500-reload-btn" variant="primary" magnetic={true}>
+              Reload Page
+            </Button>
+            <Button href="/" variant="secondary">
+              Return to Home
+              <span aria-hidden="true">-&gt;</span>
+            </Button>
+            <Button href={`mailto:${PROFILE.contact.email}`} variant="ghost">
+              {PROFILE.contact.email}
+            </Button>
+          </div>
+        </div>
+      </Card25D>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  let err500Abort: AbortController | null = null;
+
+  function init500Page() {
+    err500Abort?.abort();
+    const controller = new AbortController();
+    err500Abort = controller;
+
+    const reloadBtn = document.getElementById('error-500-reload-btn');
+    reloadBtn?.addEventListener(
+      'click',
+      () => {
+        window.location.reload();
+      },
+      { signal: controller.signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', init500Page);
+  document.addEventListener('astro:before-swap', () => {
+    err500Abort?.abort();
+    err500Abort = null;
+  });
+</script>

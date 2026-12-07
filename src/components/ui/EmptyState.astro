@@ -1,0 +1,46 @@
+---
+import Button from './Button.astro';
+
+export interface Props {
+  code?: string;
+  title?: string;
+  message?: string;
+  resetLabel?: string;
+  resetId?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  code = '[ 0_MATCHES // QUERY_EMPTY ]',
+  title = 'No matching entries found in this view',
+  message = 'Adjust your search query or clear active category filters to inspect the full dataset.',
+  resetLabel = 'Reset Filters',
+  resetId,
+  class: className = '',
+  ...rest
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    'rounded-[12px] border border-dashed border-outline bg-sky-mist/40 px-6 py-10 text-center',
+    className,
+  ]}
+  role="status"
+  {...rest}
+>
+  <pre
+    aria-hidden="true"
+    class="mx-auto mb-4 inline-block rounded-[8px] border border-outline bg-surface px-4 py-2 font-label text-label-sm text-deep-cerulean shadow-[var(--shadow-cerulean-sm)]"
+  >{`+--------------------------------------+
+|  ${code.padEnd(34, ' ')}  |
++--------------------------------------+`}</pre>
+  <h3 class="font-headline text-headline-sm text-abyssal-ink">{title}</h3>
+  <p class="mx-auto mt-2 max-w-md text-body-md text-ocean-slate">{message}</p>
+  <div class="mt-5 flex justify-center">
+    <Button id={resetId} variant="secondary" size="sm" data-empty-reset="true">
+      {resetLabel}
+    </Button>
+  </div>
+</div>

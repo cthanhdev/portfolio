@@ -1,0 +1,207 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+import Chip from '@components/ui/Chip.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import { CREDENTIALS, EXPERIENCE_MILESTONES } from '@data/experience';
+import { PROFILE } from '@data/profile';
+import { SKILL_CATEGORIES, SKILLS } from '@data/skills';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={`Resume / CV — ${PROFILE.name} (${PROFILE.handle})`}
+  description={`Printable Sky-Tech Editorial CV for ${PROFILE.name} (${PROFILE.handle}), ${PROFILE.role}.`}
+  activeNav="none"
+>
+  <section class="mx-auto max-w-[980px] px-4 py-10 sm:px-6 lg:px-8 print:max-w-none print:p-0">
+    <!-- Action Toolbar (Hidden when printing) -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <div class="flex items-center gap-3">
+        <Button href="/" variant="ghost" size="sm">
+          <span aria-hidden="true">&lt;-</span>
+          Back to Overview
+        </Button>
+        <span class="font-label text-label-sm uppercase text-deep-cerulean">
+          CV.SPEC // PRINT_READY
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <Button href="/resume.pdf" variant="secondary" size="sm" target="_blank">
+          Download PDF (/resume.pdf)
+        </Button>
+        <Button id="resume-print-btn" variant="primary" size="sm">
+          Print / Save as PDF
+        </Button>
+      </div>
+    </div>
+
+    <!-- Printable Editorial Resume Sheet -->
+    <article class="rounded-[12px] border border-outline bg-surface p-6 shadow-[var(--shadow-cerulean-sm)] sm:p-10 print:border-0 print:p-0 print:shadow-none">
+      <!-- Header -->
+      <header class="border-b border-outline pb-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="font-label text-label-sm uppercase text-deep-cerulean">
+              CURRICULUM VITAE // {PROFILE.handle.toUpperCase()}
+            </p>
+            <h1 class="mt-1 font-display text-3xl font-bold tracking-tight text-abyssal-ink">
+              {PROFILE.name}
+            </h1>
+            <p class="mt-1 font-headline text-lg font-medium text-deep-cerulean">
+              {PROFILE.role}
+            </p>
+          </div>
+
+          <div class="space-y-1 text-sm text-ocean-slate sm:text-right font-label text-label-sm">
+            <p class="text-abyssal-ink">{PROFILE.contact.email}</p>
+            <p>github.com/cthanhdev</p>
+            <p>linkedin.com/in/phicongthanh</p>
+            <p>{PROFILE.telemetry.timezone}</p>
+          </div>
+        </div>
+        <p class="mt-4 text-body-md text-ocean-slate">{PROFILE.bio}</p>
+      </header>
+
+      <!-- Technical Capabilities -->
+      <section class="border-b border-outline/70 py-6">
+        <h2 class="mb-4 font-label text-label-md uppercase text-deep-cerulean">
+          01 // TECHNICAL STACK &amp; CAPABILITIES
+        </h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {
+            SKILL_CATEGORIES.map((category) => {
+              const items = SKILLS.filter((skill) => skill.category === category);
+              return (
+                <div class="rounded-[10px] border border-outline/80 bg-sky-mist/30 p-3.5">
+                  <h3 class="font-label text-label-sm uppercase text-abyssal-ink">{category}</h3>
+                  <div class="mt-2.5 flex flex-wrap gap-2">
+                    {items.map((item) => (
+                      <span class="inline-flex items-center gap-1.5 rounded-full border border-outline bg-surface px-2.5 py-1 font-label text-label-sm text-abyssal-ink">
+                        <TechLogo id={item.id} size={14} />
+                        <span>{item.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <!-- Selected Architecture Systems -->
+      <section class="border-b border-outline/70 py-6">
+        <h2 class="mb-4 font-label text-label-md uppercase text-deep-cerulean">
+          02 // SELECTED ARCHITECTURE &amp; DATA SYSTEMS
+        </h2>
+        <div class="space-y-4">
+          {
+            projects.map((project) => (
+              <div class="rounded-[10px] border border-outline/70 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-headline text-base font-semibold text-abyssal-ink">
+                    {project.data.code} — {project.data.title}
+                  </h3>
+                  <Chip variant={project.data.isNda ? 'nda' : 'tag'}>
+                    {project.data.status}
+                  </Chip>
+                </div>
+                <p class="mt-1.5 text-sm text-ocean-slate">{project.data.summary}</p>
+                <div class="mt-2.5 flex flex-wrap gap-3 font-label text-label-sm text-deep-cerulean">
+                  {project.data.metrics.slice(0, 3).map((metric) => (
+                    <span>
+                      {metric.label}: <strong class="text-abyssal-ink">{metric.value}</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Experience & Academic Milestones -->
+      <section class="border-b border-outline/70 py-6">
+        <h2 class="mb-4 font-label text-label-md uppercase text-deep-cerulean">
+          03 // ENGINEERING &amp; ACADEMIC TRAJECTORY
+        </h2>
+        <div class="space-y-5">
+          {
+            EXPERIENCE_MILESTONES.map((item) => (
+              <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="font-headline text-base font-semibold text-abyssal-ink">
+                    {item.role} — <span class="text-deep-cerulean">{item.organization}</span>
+                  </h3>
+                  <span class="font-label text-label-sm uppercase text-ocean-slate tabular-nums">
+                    {item.period}
+                  </span>
+                </div>
+                <p class="mt-1 text-sm text-ocean-slate">{item.summary}</p>
+                <ul class="mt-2 space-y-1 text-sm text-abyssal-ink">
+                  {item.outcomes.map((outcome) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+                      <span>{outcome}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Education & Credentials -->
+      <section class="pt-6">
+        <h2 class="mb-4 font-label text-label-md uppercase text-deep-cerulean">
+          04 // EDUCATION &amp; SPECIALIZATIONS
+        </h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {
+            CREDENTIALS.map((cred) => (
+              <div class="rounded-[10px] border border-outline/80 bg-sky-mist/25 p-3.5">
+                <p class="font-label text-label-sm uppercase text-deep-cerulean">{cred.code}</p>
+                <h3 class="mt-1 font-headline text-sm font-semibold text-abyssal-ink">
+                  {cred.title}
+                </h3>
+                <p class="mt-0.5 text-xs text-ocean-slate">
+                  {cred.issuer} · {cred.year}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </article>
+  </section>
+</BaseLayout>
+
+<script>
+  let resumeAbort: AbortController | null = null;
+
+  function initResumePrint() {
+    resumeAbort?.abort();
+    const controller = new AbortController();
+    resumeAbort = controller;
+
+    const printBtn = document.getElementById('resume-print-btn');
+    printBtn?.addEventListener(
+      'click',
+      () => {
+        window.print();
+      },
+      { signal: controller.signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', initResumePrint);
+  document.addEventListener('astro:before-swap', () => {
+    resumeAbort?.abort();
+    resumeAbort = null;
+  });
+</script>

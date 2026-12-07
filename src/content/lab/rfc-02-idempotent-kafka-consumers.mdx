@@ -1,0 +1,92 @@
+---
+title: "RFC-02: Designing Idempotent Kafka Consumers with PostgreSQL Outbox & Deduplication"
+code: "RFC #02"
+category: "Architecture / RFC"
+publishedAt: "2026-02-11"
+readTime: "8 min read"
+summary: "Engineering RFC specifying at-least-once Kafka consumption paired with deterministic idempotency keys and transactional outbox relays to achieve effective exactly-once state transitions."
+stack:
+  - "apache-kafka"
+  - "postgresql"
+  - "python"
+  - "java"
+asciiPreview: |
+  [Producer] ──ACID──> [Postgres + Outbox] ──Relay──> [Kafka Topic]
+                                                           │
+  [Sink DB] <──Idempotent Upsert (event_id PK)── [Consumer Group]
+relatedProjectSlug: "ledger-stream-pipeline"
+featured: false
+benchmarks:
+  - label: "Delivery Semantics"
+    value: "Effective Exactly-Once"
+  - label: "Dedupe Window"
+    value: "30 Days Partitioned"
+  - label: "Rebalance Loss"
+    value: "0 Events"
+  - label: "Offset Commit Mode"
+    value: "Manual Sync Post-DB"
+---
+
+## Status & Context
+
+- **Status:** `ACCEPTED`
+- **Target Systems:** `LedgerStream`, `Core Banking Sync Mesh`
+- **Author:** Phi Cong Thanh (`cthanhdev`)
+
+Distributed messaging pipelines cannot rely solely on Kafka's internal `enable.idempotence` or `transactional.id` when the final side effect resides in an external relational database (**PostgreSQL**). A crash occurring *after* committing a PostgreSQL transaction but *before* committing the Kafka consumer offset guarantees redelivery upon rebalance.
+
+This RFC establishes our standard **Consumer Idempotency Contract** across both **Python** and **Java/Spring Boot** services.
+
+## Core Design Principles
+
+1. **Assume At-Least-Once Delivery Everywhere:** Every consumer handler must tolerate receiving the exact same `(topic, partition, offset)` or `event_id` multiple times out of order across retries.
+2. **Commit Kafka Offsets Only After Sink Durability:** Auto-commit (`enable.auto.commit = true`) is strictly prohibited on state-mutating consumers.
+3. **Co-Locate Deduplication in the Target Transaction:** Checking an in-memory Redis cache before writing to PostgreSQL introduces a race window; deduplication must execute inside the **same ACID transaction** as the business mutation.
+
+## Idempotency Table & Transactional Guard
+
+Every consumer schema includes a partitioned `processed_event_log` table keyed by deterministic UUIDv7 / SHA-256 event identifiers:
+
+```sql
+-- schema/processed_event_log.sql
+CREATE TABLE processed_event_log (
+  event_id        UUID NOT NULL,
+  consumer_group  VARCHAR(64) NOT NULL,
+  processed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (consumer_group, event_id, processed_at)
+) PARTITION BY RANGE (processed_at);
+```
+
+Inside the consumer worker, business state updates proceed **only if** the `INSERT INTO processed_event_log ... ON CONFLICT DO NOTHING RETURNING event_id` yields a row:
+
+```java
+// ConsumerIdempotencyGuard.java
+@Transactional
+public boolean processOnce(UUID eventId, String group, Runnable domainMutation) {
+  int inserted = jdbcTemplate.update(
+      """
+      INSERT INTO processed_event_log (event_id, consumer_group)
+      VALUES (?, ?)
+      ON CONFLICT (consumer_group, event_id, processed_at) DO NOTHING
+      """,
+      eventId, group
+  );
+
+  if (inserted == 0) {
+    metrics.incrementDuplicateSkipped(group);
+    return false;
+  }
+
+  domainMutation.run();
+  return true;
+}
+```
+
+## Partition Retention & Pruning
+
+An unbounded deduplication table slows B-tree inserts over months of operation. Partitioning `processed_event_log` by daily or weekly `processed_at` ranges allows a scheduled Airflow or cron job to drop expired 30-day partitions instantaneously via `DROP TABLE processed_event_log_y2026w01` without incurring `DELETE` vacuum overhead.
+
+## Rejected Alternatives
+
+- **Two-Phase Commit (XA Transactions):** Rejected due to coordinator lock overhead, brittle failure recovery across broker upgrades, and poor throughput under burst workloads.
+- **Kafka Streams State Store Only:** Rejected for services whose canonical query path requires relational joins inside PostgreSQL.

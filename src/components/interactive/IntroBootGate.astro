@@ -1,0 +1,196 @@
+---
+import BorderBeam from '@components/ui/BorderBeam.astro';
+import { PROFILE } from '@data/profile';
+---
+
+<div
+  id="intro-boot-gate"
+  data-boot-gate="true"
+  data-boot-state="idle"
+  hidden
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Portfolio Boot Sequence"
+  class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-surface/95 backdrop-blur-sm"
+>
+  <!-- 2.5D Split Aperture Doors -->
+  <div
+    data-aperture-left="true"
+    aria-hidden="true"
+    class="dot-matrix-bg pointer-events-none absolute inset-y-0 left-0 w-1/2 border-r border-outline bg-surface"
+  >
+    <div class="absolute inset-y-0 right-0 w-[140px] sm:w-[240px] border-l border-outline/60 bg-sky-mist/40" />
+  </div>
+  <div
+    data-aperture-right="true"
+    aria-hidden="true"
+    class="dot-matrix-bg pointer-events-none absolute inset-y-0 right-0 w-1/2 border-l border-outline bg-surface"
+  >
+    <div class="absolute inset-y-0 left-0 w-[140px] sm:w-[240px] border-r border-outline/60 bg-sky-mist/40" />
+  </div>
+
+  <!-- Z0 Concentric SVG Radar Rings -->
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 600 600"
+    fill="none"
+    class="pointer-events-none absolute h-[520px] w-[520px] sm:h-[680px] sm:w-[680px] opacity-70"
+  >
+    <circle
+      class="boot-radar-ring"
+      cx="300"
+      cy="300"
+      r="120"
+      stroke="#98CFE3"
+      stroke-width="1"
+      stroke-dasharray="4 6"
+    />
+    <circle
+      class="boot-radar-ring"
+      cx="300"
+      cy="300"
+      r="185"
+      stroke="#048DB7"
+      stroke-width="1"
+    />
+    <circle
+      class="boot-radar-ring"
+      cx="300"
+      cy="300"
+      r="245"
+      stroke="#98CFE3"
+      stroke-width="1"
+    />
+    <circle
+      class="boot-radar-ring"
+      cx="300"
+      cy="300"
+      r="290"
+      stroke="#D0ECF7"
+      stroke-width="1"
+    />
+    <line class="boot-radar-ring" x1="300" y1="10" x2="300" y2="590" stroke="#D0ECF7" stroke-width="1" />
+    <line class="boot-radar-ring" x1="10" y1="300" x2="590" y2="300" stroke="#D0ECF7" stroke-width="1" />
+  </svg>
+
+  <!-- Central 2.5D Boot Terminal Frame -->
+  <div data-boot-card="true" class="relative z-10 mx-4 w-full max-w-[540px]">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 translate-x-[6px] translate-y-[6px] rounded-[16px] border border-outline bg-sky-mist/70"
+    />
+
+    <div
+      class="relative overflow-hidden rounded-[16px] border border-outline bg-surface p-6 sm:p-8 shadow-[var(--shadow-modal)]"
+    >
+      <BorderBeam durationSeconds={5} />
+
+      <div class="flex items-center justify-between gap-3 border-b border-outline/80 pb-4">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+          <span data-boot-status="true" class="font-label text-label-sm uppercase text-deep-cerulean">
+            BOOT.SEQUENCE // INITIALIZING_NODES
+          </span>
+        </div>
+        <button
+          type="button"
+          data-boot-skip="true"
+          class="focus-sky inline-flex min-h-[36px] items-center rounded-[8px] border border-outline bg-sky-mist/60 px-2.5 py-1 font-label text-label-sm uppercase text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-ice-sky cursor-pointer"
+        >
+          SKIP INTRO [ESC]
+        </button>
+      </div>
+
+      <!-- Identity & Counter -->
+      <div class="mt-5 flex items-end justify-between gap-4">
+        <div>
+          <p class="font-label text-label-sm uppercase text-ocean-slate">
+            {PROFILE.displayMark} // {PROFILE.role}
+          </p>
+          <h2 class="mt-1 font-headline text-headline-md text-abyssal-ink">
+            {PROFILE.name}
+          </h2>
+        </div>
+        <div class="text-right">
+          <span
+            data-boot-percent="true"
+            class="tabular-nums font-label text-3xl sm:text-4xl font-bold tracking-tight text-deep-cerulean"
+          >
+            000%
+          </span>
+        </div>
+      </div>
+
+      <!-- 4px Progress Track -->
+      <div
+        class="mt-4 h-1 w-full overflow-hidden rounded-full bg-sky-mist"
+        aria-hidden="true"
+      >
+        <div
+          data-boot-bar="true"
+          class="h-full w-full origin-left scale-x-0 rounded-full bg-vibrant-cerulean"
+        />
+      </div>
+
+      <!-- ASCII Topology + Terminal Logs -->
+      <div class="mt-5 rounded-[12px] border border-outline bg-sky-mist/50 p-4 font-label text-label-sm text-abyssal-ink">
+        <pre aria-hidden="true" class="mb-3 overflow-x-auto text-deep-cerulean leading-snug">{`[CLIENT] ──(1px)──> [SPRING_EDGE] ──> [KAFKA_MESH] ──> [PG_WAL]`}</pre>
+        <ul class="space-y-1.5" role="list">
+          <li data-boot-log="true" class="opacity-0 text-ocean-slate">
+            <span class="text-deep-cerulean">[OK]</span> Mounting distributed architecture graphs...
+          </li>
+          <li data-boot-log="true" class="opacity-0 text-ocean-slate">
+            <span class="text-deep-cerulean">[OK]</span> Verifying Java 21 · Spring Boot · PostgreSQL telemetry...
+          </li>
+          <li data-boot-log="true" class="opacity-0 text-ocean-slate">
+            <span class="text-deep-cerulean">[OK]</span> Hydrating Kafka, Airflow &amp; Spark pipeline schemas...
+          </li>
+          <li data-boot-log="true" class="opacity-0 text-ocean-slate">
+            <span class="text-deep-cerulean">[OK]</span> Calibrating 2.5D Sky-Tech viewport ({PROFILE.telemetry.coordinates})...
+          </li>
+        </ul>
+      </div>
+
+      <!-- Aperture Enter Action -->
+      <div class="mt-5 flex items-center justify-between gap-4">
+        <span class="font-label text-label-sm text-ocean-slate">
+          SESSION_GATE // 1X PER SESSION
+        </span>
+        <button
+          type="button"
+          data-boot-enter="true"
+          disabled
+          class="focus-sky pointer-events-none opacity-0 inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-primary bg-primary px-4 py-2 font-label text-label-md font-medium text-on-primary shadow-[var(--shadow-cerulean-sm)] transition-colors hover:border-vibrant-cerulean hover:bg-vibrant-cerulean cursor-pointer"
+        >
+          <span>Enter Portfolio</span>
+          <span aria-hidden="true">-&gt;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    try {
+      var gate = document.getElementById('intro-boot-gate');
+      if (!gate) return;
+      var params = new URLSearchParams(window.location.search);
+      var skip = params.get('skip') === '1';
+      var forceIntro = params.get('intro') === '1';
+      var reduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = window.sessionStorage.getItem('cthanhdev_boot_seen') === '1';
+      var isHome = window.location.pathname === '/' || window.location.pathname === '';
+
+      if (!skip && !reduced && (forceIntro || (isHome && !seen))) {
+        gate.removeAttribute('hidden');
+        gate.setAttribute('aria-hidden', 'false');
+      }
+    } catch (e) {
+      // Fail open: keep gate hidden so content is never blocked.
+    }
+  })();
+</script>

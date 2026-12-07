@@ -1,0 +1,517 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import Button from '@components/ui/Button.astro';
+import Alert from '@components/ui/Alert.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import SystemTopology from '@components/diagrams/SystemTopology.astro';
+import { SKILLS } from '@data/skills';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const skillMap = new Map(SKILLS.map((s) => [s.id, s]));
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const isNda = entry.data.isNda;
+---
+
+<BaseLayout
+  title={`${entry.data.title} — Case Study`}
+  description={entry.data.summary}
+  activeNav="projects"
+  showReadingProgress={true}
+>
+  <!-- Hero & Breadcrumb -->
+  <section class="dot-matrix-bg border-b border-outline bg-sky-mist/35 py-10 sm:py-14">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <a
+          href="/projects"
+          class="focus-sky inline-flex items-center gap-1.5 rounded-[8px] border border-outline bg-surface px-3 py-1.5 font-label text-label-sm uppercase text-deep-cerulean transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist"
+        >
+          <span>&lt;- All Projects</span>
+        </a>
+        <span class="font-label text-label-sm uppercase text-ocean-slate">
+          PROJECTS / {entry.data.code}
+        </span>
+      </nav>
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <!-- Left 7 cols -->
+        <div class="space-y-5 lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              class="font-label text-label-md uppercase tracking-[0.08em] text-deep-cerulean"
+              data-text-scramble="true"
+            >
+              04.1*/ CASE STUDY
+            </span>
+            {
+              isNda ? (
+                <Chip variant="nda">ENTERPRISE NDA · SANITIZED ARCHITECTURE</Chip>
+              ) : (
+                <Chip variant="status">{entry.data.status}</Chip>
+              )
+            }
+            <Chip variant="tag">{entry.data.category}</Chip>
+          </div>
+
+          <h1
+            class="font-display text-headline-lg sm:text-display-lg text-abyssal-ink"
+            data-split-heading="true"
+          >
+            {entry.data.title}
+          </h1>
+
+          <p class="text-body-lg text-ocean-slate">{entry.data.summary}</p>
+
+          <div class="flex flex-wrap gap-6 border-y border-outline/80 py-3 font-label text-label-sm uppercase text-ocean-slate">
+            <div>
+              <span class="text-deep-cerulean">ROLE:</span> {entry.data.role}
+            </div>
+            <div>
+              <span class="text-deep-cerulean">YEAR:</span> {entry.data.year}
+            </div>
+            <div>
+              <span class="text-deep-cerulean">SYSTEM_ID:</span> {entry.data.code}
+            </div>
+          </div>
+
+          <!-- Action CTAs -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            {
+              isNda ? (
+                <>
+                  <Button
+                    href={`/contact?topic=walkthrough&project=${entry.id}`}
+                    variant="primary"
+                    magnetic={true}
+                  >
+                    Request Live Technical Walkthrough →
+                  </Button>
+                  <Button variant="secondary" disabled={true} title="Restricted under employer NDA">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      class="h-4 w-4 shrink-0"
+                    >
+                      <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6" />
+                      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                    <span>Private Enterprise Repo (NDA)</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  {entry.data.repoUrl && (
+                    <Button
+                      href={entry.data.repoUrl}
+                      target="_blank"
+                      variant="primary"
+                      magnetic={true}
+                    >
+                      Inspect Source Repository ↗
+                    </Button>
+                  )}
+                  <Button
+                    href={`/contact?topic=walkthrough&project=${entry.id}`}
+                    variant="secondary"
+                  >
+                    Discuss Architecture →
+                  </Button>
+                </>
+              )
+            }
+          </div>
+        </div>
+
+        <!-- Right 5 cols: 2.5D [PROD_TELEMETRY] Card -->
+        <div class="lg:col-span-5">
+          <Card25D tilt={true} spotlight={true} borderBeam={true} padding="md">
+            <div class="mb-4 flex items-center justify-between border-b border-outline/70 pb-3">
+              <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                [PROD_TELEMETRY]
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-ocean-slate">
+                <span class="h-2 w-2 rounded-full bg-vibrant-cerulean" aria-hidden="true" />
+                {isNda ? 'SANITIZED_SLA' : 'VERIFIED_BENCHMARK'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {
+                entry.data.metrics.map((metric) => (
+                  <div class="rounded-[10px] border border-outline/80 bg-sky-mist/50 p-3.5">
+                    <p class="font-label text-label-sm uppercase text-ocean-slate">
+                      {metric.label}
+                    </p>
+                    <p
+                      class="tabular-nums mt-1 font-headline text-xl font-bold text-abyssal-ink"
+                      data-counter="true"
+                    >
+                      {metric.value}
+                    </p>
+                    {metric.detail && (
+                      <p class="mt-1 text-xs leading-snug text-ocean-slate">{metric.detail}</p>
+                    )}
+                  </div>
+                ))
+              }
+            </div>
+          </Card25D>
+        </div>
+      </div>
+
+      {/* Full-width NDA Transparency Notice */}
+      {
+        isNda && (
+          <div class="mt-8">
+            <Alert
+              variant="info"
+              code="NDA_DISCLOSURE"
+              title="Source Code Restricted Under Employer NDA"
+            >
+              <p class="text-abyssal-ink">
+                {entry.data.ndaOrganization && (
+                  <strong class="font-semibold">{entry.data.ndaOrganization}: </strong>
+                )}
+                {entry.data.ndaNotice ??
+                  'Source code, internal network topology, and proprietary payloads are withheld under employer non-disclosure agreement.'}
+              </p>
+              <div slot="actions">
+                <Button
+                  href={`/contact?topic=walkthrough&project=${entry.id}`}
+                  variant="secondary"
+                  size="sm"
+                >
+                  Book Walkthrough →
+                </Button>
+              </div>
+            </Alert>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Main Content + Sticky Outline -->
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <!-- Sticky 3-col Case Outline -->
+        <aside class="lg:col-span-3">
+          <div class="lg:sticky lg:top-24 space-y-6">
+            <div class="rounded-[12px] border border-outline bg-surface p-4 shadow-[var(--shadow-cerulean-sm)]">
+              <p class="mb-3 font-label text-label-sm uppercase text-deep-cerulean">
+                [CASE_OUTLINE]
+              </p>
+              <nav aria-label="Case study sections" class="space-y-1">
+                <a
+                  href="#system-topology"
+                  data-toc-link="system-topology"
+                  class="focus-sky block rounded-r-[6px] border-l-2 border-transparent px-3 py-1.5 font-body text-sm text-ocean-slate transition-colors hover:bg-sky-mist/60 hover:text-abyssal-ink"
+                >
+                  {isNda ? 'Sanitized Topology' : 'System Topology'}
+                </a>
+                {
+                  tocHeadings.map((heading) => (
+                    <a
+                      href={`#${heading.slug}`}
+                      data-toc-link={heading.slug}
+                      class:list={[
+                        'focus-sky block rounded-r-[6px] border-l-2 border-transparent py-1.5 font-body text-sm text-ocean-slate transition-colors hover:bg-sky-mist/60 hover:text-abyssal-ink',
+                        heading.depth === 3 ? 'pl-5 pr-3' : 'px-3',
+                      ]}
+                    >
+                      {heading.text}
+                    </a>
+                  ))
+                }
+                <a
+                  href="#official-stack"
+                  data-toc-link="official-stack"
+                  class="focus-sky block rounded-r-[6px] border-l-2 border-transparent px-3 py-1.5 font-body text-sm text-ocean-slate transition-colors hover:bg-sky-mist/60 hover:text-abyssal-ink"
+                >
+                  Official Tech Stack
+                </a>
+              </nav>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right 9 cols -->
+        <div class="space-y-10 lg:col-span-9">
+          <!-- Topology Schematic Panel -->
+          <section id="system-topology" class="scroll-mt-24">
+            <Card25D tilt={false} spotlight={false} padding="sm">
+              <SystemTopology
+                topologyType={entry.data.topologyType}
+                sanitized={isNda}
+                title={
+                  isNda
+                    ? '[SANITIZED_TOPOLOGY] // GENERALIZED ARCHITECTURE'
+                    : `[SYSTEM_TOPOLOGY] // ${entry.data.code}`
+                }
+              />
+            </Card25D>
+          </section>
+
+          <!-- MDX Narrative -->
+          <article class="sky-prose rounded-[12px] border border-outline bg-surface p-6 shadow-[var(--shadow-cerulean-sm)] sm:p-8">
+            <Content />
+          </article>
+
+          <!-- Official Tech Stack Strip -->
+          <section
+            id="official-stack"
+            class="scroll-mt-24 rounded-[12px] border border-outline bg-sky-mist/40 p-6"
+          >
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-abyssal-ink">
+                Official Tech Stack Modules
+              </h2>
+              <a
+                href="/skills"
+                class="focus-sky font-label text-label-sm uppercase text-deep-cerulean underline-offset-4 hover:underline"
+              >
+                Explore Full Matrix →
+              </a>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {
+                entry.data.stack.map((techId) => {
+                  const skill = skillMap.get(techId);
+                  return (
+                    <div class="flex items-center gap-3 rounded-[10px] border border-outline bg-surface px-3.5 py-3 shadow-[var(--shadow-cerulean-sm)]">
+                      <TechLogo id={techId} size={26} />
+                      <div class="min-w-0">
+                        <p class="font-headline text-sm font-semibold text-abyssal-ink">
+                          {skill ? skill.name : techId}
+                        </p>
+                        <p class="font-label text-label-sm uppercase text-ocean-slate">
+                          {skill ? skill.category : 'Core Stack'}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function initProjectDetailEnhancements() {
+      // 1. Scroll-spy for [CASE_OUTLINE]
+      const tocLinks = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'),
+      );
+      const targets = tocLinks
+        .map((link) => {
+          const id = link.dataset.tocLink;
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el): el is HTMLElement => el !== null);
+
+      const controller = new AbortController();
+
+      if (tocLinks.length > 0 && targets.length > 0) {
+        const setActive = (id: string) => {
+          for (const link of tocLinks) {
+            const active = link.dataset.tocLink === id;
+            link.classList.toggle('border-vibrant-cerulean', active);
+            link.classList.toggle('border-transparent', !active);
+            link.classList.toggle('bg-sky-mist/60', active);
+            link.classList.toggle('text-deep-cerulean', active);
+            link.classList.toggle('font-semibold', active);
+            link.classList.toggle('text-ocean-slate', !active);
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible[0]?.target.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-96px 0px -65% 0px', threshold: 0.05 },
+        );
+
+        for (const el of targets) observer.observe(el);
+        setActive(targets[0].id);
+
+        controller.signal.addEventListener('abort', () => observer.disconnect());
+      }
+
+      // 2. Enhance MDX code blocks with Sky-Tech header + Copy Snippet button
+      const preBlocks = Array.from(document.querySelectorAll<HTMLPreElement>('.sky-prose pre'));
+      for (const pre of preBlocks) {
+        pre.tabIndex = 0;
+        if (pre.parentElement?.classList.contains('sky-code-shell')) continue;
+
+        const codeEl = pre.querySelector('code');
+        const rawText = codeEl?.textContent ?? pre.textContent ?? '';
+        const firstLine = rawText.split('\n')[0]?.trim() ?? '';
+        const filenameMatch = firstLine.match(/^(?:\/\/|#|--)\s*(.+)$/);
+        const lang = pre.dataset.language || 'snippet';
+        const headerTitle = filenameMatch ? filenameMatch[1] : `code.${lang}`;
+
+        const wrapper = document.createElement('div');
+        wrapper.className =
+          'sky-code-shell my-6 overflow-hidden rounded-[12px] border border-outline bg-surface shadow-[var(--shadow-cerulean-sm)]';
+
+        const bar = document.createElement('div');
+        bar.className =
+          'flex items-center justify-between gap-2 border-b border-outline bg-sky-mist/70 px-4 py-2';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'font-label text-label-sm text-deep-cerulean truncate';
+        titleSpan.textContent = headerTitle;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className =
+          'focus-sky shrink-0 cursor-pointer rounded-[6px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm uppercase text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-ice-sky';
+        copyBtn.textContent = 'Copy Snippet';
+
+        copyBtn.addEventListener(
+          'click',
+          async () => {
+            try {
+              await navigator.clipboard.writeText(rawText);
+              copyBtn.textContent = 'Copied!';
+              window.setTimeout(() => {
+                copyBtn.textContent = 'Copy Snippet';
+              }, 1800);
+            } catch {
+              copyBtn.textContent = 'Copy Failed';
+            }
+          },
+          { signal: controller.signal },
+        );
+
+        bar.append(titleSpan, copyBtn);
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.append(bar, pre);
+      }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          controller.abort();
+        },
+        { once: true },
+      );
+    }
+
+    document.addEventListener('astro:page-load', initProjectDetailEnhancements);
+  </script>
+
+  <style is:global>
+    .sky-prose {
+      color: var(--color-abyssal-ink);
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      line-height: 1.72;
+    }
+    .sky-prose h2 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--color-outline);
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-abyssal-ink);
+      scroll-margin-top: 6rem;
+    }
+    .sky-prose h2:first-child {
+      margin-top: 0;
+    }
+    .sky-prose h3 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-deep-cerulean);
+      scroll-margin-top: 6rem;
+    }
+    .sky-prose p {
+      margin-bottom: 1rem;
+      color: var(--color-ocean-slate);
+    }
+    .sky-prose strong {
+      color: var(--color-abyssal-ink);
+      font-weight: 600;
+    }
+    .sky-prose ul,
+    .sky-prose ol {
+      margin: 0.75rem 0 1.25rem 1.35rem;
+      color: var(--color-ocean-slate);
+    }
+    .sky-prose ul {
+      list-style-type: disc;
+    }
+    .sky-prose ol {
+      list-style-type: decimal;
+    }
+    .sky-prose li {
+      margin-bottom: 0.45rem;
+    }
+    .sky-prose :not(pre) > code {
+      border-radius: 4px;
+      border: 1px solid var(--color-outline);
+      background-color: var(--color-sky-mist);
+      padding: 0.1rem 0.35rem;
+      font-family: var(--font-label);
+      font-size: 0.85em;
+      color: var(--color-deep-cerulean);
+    }
+    .sky-prose pre {
+      margin: 0;
+      overflow-x: auto;
+      padding: 1rem 1.15rem;
+      background-color: #ffffff !important;
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .sky-prose table {
+      width: 100%;
+      margin: 1.25rem 0;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .sky-prose th,
+    .sky-prose td {
+      border: 1px solid var(--color-outline);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+    }
+    .sky-prose th {
+      background-color: var(--color-sky-mist);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--color-deep-cerulean);
+    }
+  </style>
+</BaseLayout>

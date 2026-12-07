@@ -1,0 +1,388 @@
+---
+export type TopologyType = 'gateway' | 'spring-edge-gateway' | 'stream' | 'ledger-stream-pipeline' | 'warehouse' | 'spark-warehouse-engine' | 'nda-mesh' | 'enterprise-core-banking-sync' | 'ebpf' | 'lab-flow';
+
+export interface Props {
+  topologyType: TopologyType | string;
+  title?: string;
+  sanitized?: boolean;
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  topologyType,
+  title,
+  sanitized = false,
+  compact = false,
+  class: className = '',
+} = Astro.props;
+
+type NormalizedTopology = 'gateway' | 'stream' | 'warehouse' | 'nda-mesh' | 'lab-flow';
+
+function normalizeTopology(raw: string): NormalizedTopology {
+  const key = raw.trim().toLowerCase();
+  if (key === 'gateway' || key === 'spring-edge-gateway') return 'gateway';
+  if (key === 'stream' || key === 'ledger-stream-pipeline') return 'stream';
+  if (key === 'warehouse' || key === 'spark-warehouse-engine') return 'warehouse';
+  if (key === 'nda-mesh' || key === 'enterprise-core-banking-sync') return 'nda-mesh';
+  return 'lab-flow';
+}
+
+const resolved = normalizeTopology(topologyType);
+const isSanitized = sanitized || resolved === 'nda-mesh';
+
+const headerLabel =
+  title ??
+  (resolved === 'gateway'
+    ? 'TOPOLOGY // EDGE_GATEWAY_MESH'
+    : resolved === 'stream'
+      ? 'TOPOLOGY // CDC_OUTBOX_STREAM'
+      : resolved === 'warehouse'
+        ? 'TOPOLOGY // MEDALLION_WAREHOUSE'
+        : resolved === 'nda-mesh'
+          ? '[SANITIZED_TOPOLOGY] // CORE_SYNC_MESH'
+          : 'TOPOLOGY // KERNEL_RUNTIME_FLOW');
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden rounded-[12px] border border-outline bg-surface',
+    compact ? 'p-3' : 'p-4 sm:p-5',
+    className,
+  ]}
+>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-outline/70 pb-2.5">
+    <div class="flex items-center gap-2">
+      <span
+        class:list={[
+          'h-2 w-2 rounded-full',
+          isSanitized ? 'bg-deep-cerulean' : 'bg-vibrant-cerulean',
+        ]}
+        aria-hidden="true"
+      />
+      <span class="font-label text-label-sm uppercase text-deep-cerulean">
+        {headerLabel}
+      </span>
+    </div>
+    <span class="font-label text-label-sm uppercase text-ocean-slate">
+      {isSanitized ? '[REDACTED_INTERNAL_CIDR]' : '1PX WIREFRAME · LIVE PULSE'}
+    </span>
+  </div>
+
+  {
+    resolved === 'gateway' && (
+      <svg
+        viewBox="0 0 640 240"
+        class="h-auto w-full select-none"
+        role="img"
+        aria-label="Spring Edge Gateway request pipeline and PostgreSQL policy sync architecture diagram"
+        data-schematic="true"
+      >
+        <defs>
+          <pattern id="grid-gw" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.8" fill="#98cfe3" opacity="0.45" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="640" height="240" rx="8" fill="url(#grid-gw)" />
+
+        {/* Wire paths (drawable + animated beams) */}
+        <path
+          d="M 118 82 L 178 82"
+          fill="none"
+          stroke="#048db7"
+          stroke-width="1.25"
+          data-beam-path="true"
+        />
+        <path
+          d="M 318 82 L 368 82"
+          fill="none"
+          stroke="#048db7"
+          stroke-width="1.25"
+          data-beam-path="true"
+        />
+        <path
+          d="M 492 68 L 534 52"
+          fill="none"
+          stroke="#048db7"
+          stroke-width="1.25"
+          data-beam-path="true"
+        />
+        <path
+          d="M 492 96 L 534 112"
+          fill="none"
+          stroke="#048db7"
+          stroke-width="1.25"
+          data-beam-path="true"
+        />
+        <path
+          d="M 248 118 L 248 164 L 368 164"
+          fill="none"
+          stroke="#98cfe3"
+          stroke-width="1.25"
+          stroke-dasharray="4 4"
+          data-beam-path="true"
+        />
+        <path
+          d="M 430 118 L 430 144"
+          fill="none"
+          stroke="#036F92"
+          stroke-width="1.25"
+          data-beam-path="true"
+        />
+
+        {/* Node 1: Ingress Clients */}
+        <rect x="18" y="48" width="100" height="68" rx="8" fill="#e5f4fb" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="68" y="74" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">CLIENTS</text>
+        <text x="68" y="94" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">TLS 1.3</text>
+
+        {/* Node 2: Spring Security + Token Bucket */}
+        <rect x="178" y="42" width="140" height="76" rx="8" fill="#FFFFFF" stroke="#048db7" stroke-width="1.4" />
+        <rect x="184" y="48" width="128" height="20" rx="4" fill="#d0ecf7" />
+        <text x="248" y="62" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">EDGE_FILTER</text>
+        <text x="248" y="88" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Spring Security</text>
+        <text x="248" y="106" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">EdDSA + O(1) CAS</text>
+
+        {/* Node 3: Adaptive Router */}
+        <rect x="368" y="46" width="124" height="72" rx="8" fill="#FFFFFF" stroke="#036F92" stroke-width="1.3" />
+        <text x="430" y="74" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">ROUTER</text>
+        <text x="430" y="94" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Virtual Threads</text>
+
+        {/* Node 4a/4b: Upstream Pods */}
+        <rect x="534" y="28" width="88" height="44" rx="8" fill="#e5f4fb" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="578" y="54" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">SVC_A</text>
+
+        <rect x="534" y="90" width="88" height="44" rx="8" fill="#e5f4fb" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="578" y="116" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">SVC_B</text>
+
+        {/* Node 5: PostgreSQL Policy Sync */}
+        <rect x="368" y="144" width="254" height="62" rx="8" fill="#d0ecf7" stroke="#048db7" stroke-width="1.3" />
+        <text x="495" y="170" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">PostgreSQL Policy Store</text>
+        <text x="495" y="190" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">LISTEN/NOTIFY · 0-Downtime Sync</text>
+
+        {/* Endpoint anchors */}
+        <circle cx="118" cy="82" r="3" fill="#048db7" />
+        <circle cx="178" cy="82" r="3" fill="#048db7" />
+        <circle cx="318" cy="82" r="3" fill="#048db7" />
+        <circle cx="368" cy="82" r="3" fill="#048db7" />
+      </svg>
+    )
+  }
+
+  {
+    resolved === 'stream' && (
+      <svg
+        viewBox="0 0 640 240"
+        class="h-auto w-full select-none"
+        role="img"
+        aria-label="LedgerStream transactional outbox, Apache Kafka, Python consumers, and Airflow reconciliation diagram"
+        data-schematic="true"
+      >
+        <defs>
+          <pattern id="grid-st" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.8" fill="#98cfe3" opacity="0.45" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="640" height="240" rx="8" fill="url(#grid-st)" />
+
+        <path d="M 142 82 L 194 82" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 326 82 L 378 82" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 504 82 L 538 82" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 441 118 L 441 168 L 326 168" fill="none" stroke="#036F92" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 194 168 L 80 168 L 80 118" fill="none" stroke="#98cfe3" stroke-width="1.25" stroke-dasharray="4 4" data-beam-path="true" />
+
+        {/* Node 1: OLTP + Outbox */}
+        <rect x="18" y="46" width="124" height="72" rx="8" fill="#FFFFFF" stroke="#036F92" stroke-width="1.3" />
+        <text x="80" y="74" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">PG Outbox</text>
+        <text x="80" y="94" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">ACID Append</text>
+
+        {/* Node 2: Kafka Topic */}
+        <rect x="194" y="46" width="132" height="72" rx="8" fill="#e5f4fb" stroke="#048db7" stroke-width="1.4" />
+        <text x="260" y="74" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Apache Kafka</text>
+        <text x="260" y="94" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">24 Partitions</text>
+
+        {/* Node 3: Python Consumer */}
+        <rect x="378" y="46" width="126" height="72" rx="8" fill="#FFFFFF" stroke="#048db7" stroke-width="1.3" />
+        <text x="441" y="74" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Python Sink</text>
+        <text x="441" y="94" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">ON CONFLICT</text>
+
+        {/* Node 4: DLQ */}
+        <rect x="538" y="54" width="84" height="56" rx="8" fill="#FDECEC" stroke="#B42318" stroke-width="1.2" />
+        <text x="580" y="80" text-anchor="middle" fill="#B42318" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">DLQ</text>
+        <text x="580" y="96" text-anchor="middle" fill="#B42318" font-family="JetBrains Mono, monospace" font-size="11">Poison</text>
+
+        {/* Node 5: Airflow Audit */}
+        <rect x="194" y="140" width="132" height="56" rx="8" fill="#d0ecf7" stroke="#036F92" stroke-width="1.3" />
+        <text x="260" y="164" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Airflow DAG</text>
+        <text x="260" y="182" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">Hourly Audit</text>
+
+        <circle cx="142" cy="82" r="3" fill="#048db7" />
+        <circle cx="194" cy="82" r="3" fill="#048db7" />
+        <circle cx="326" cy="82" r="3" fill="#048db7" />
+        <circle cx="378" cy="82" r="3" fill="#048db7" />
+      </svg>
+    )
+  }
+
+  {
+    resolved === 'warehouse' && (
+      <svg
+        viewBox="0 0 640 240"
+        class="h-auto w-full select-none"
+        role="img"
+        aria-label="Spark Warehouse Engine Medallion Bronze Silver Gold pipeline and PostgreSQL dimensional mart diagram"
+        data-schematic="true"
+      >
+        <defs>
+          <pattern id="grid-wh" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.8" fill="#98cfe3" opacity="0.45" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="640" height="240" rx="8" fill="url(#grid-wh)" />
+
+        <path d="M 142 92 L 188 92" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 318 92 L 364 92" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 492 92 L 532 92" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 253 132 L 253 172 L 428 172 L 428 132" fill="none" stroke="#98cfe3" stroke-width="1.25" stroke-dasharray="4 4" data-beam-path="true" />
+
+        {/* Bronze */}
+        <rect x="18" y="54" width="124" height="76" rx="8" fill="#e5f4fb" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="80" y="84" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">BRONZE</text>
+        <text x="80" y="104" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Raw FAILFAST</text>
+
+        {/* Silver */}
+        <rect x="188" y="54" width="130" height="76" rx="8" fill="#FFFFFF" stroke="#048db7" stroke-width="1.4" />
+        <text x="253" y="84" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">SILVER</text>
+        <text x="253" y="104" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">Parquet Dedup</text>
+
+        {/* Gold Spark */}
+        <rect x="364" y="54" width="128" height="76" rx="8" fill="#FFFFFF" stroke="#036F92" stroke-width="1.4" />
+        <text x="428" y="84" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">GOLD SPARK</text>
+        <text x="428" y="104" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Salted Joins</text>
+
+        {/* PG Mart */}
+        <rect x="532" y="54" width="90" height="76" rx="8" fill="#d0ecf7" stroke="#048db7" stroke-width="1.3" />
+        <text x="577" y="84" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">PG MART</text>
+        <text x="577" y="104" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">JDBC Swap</text>
+
+        {/* Salted Shuffle Annotation */}
+        <rect x="266" y="154" width="150" height="34" rx="6" fill="#FFFFFF" stroke="#98cfe3" stroke-width="1.1" />
+        <text x="341" y="175" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">0..15 Salt Buckets</text>
+
+        <circle cx="142" cy="92" r="3" fill="#048db7" />
+        <circle cx="188" cy="92" r="3" fill="#048db7" />
+        <circle cx="318" cy="92" r="3" fill="#048db7" />
+        <circle cx="364" cy="92" r="3" fill="#048db7" />
+      </svg>
+    )
+  }
+
+  {
+    resolved === 'nda-mesh' && (
+      <svg
+        viewBox="0 0 640 240"
+        class="h-auto w-full select-none"
+        role="img"
+        aria-label="Sanitized Enterprise Core Banking Settlement Sync Mesh diagram with redacted internal network perimeter"
+        data-schematic="true"
+      >
+        <defs>
+          <pattern id="grid-nda" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.8" fill="#98cfe3" opacity="0.45" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="640" height="240" rx="8" fill="url(#grid-nda)" />
+
+        {/* Sanitized VPC Perimeter */}
+        <rect
+          x="156"
+          y="22"
+          width="468"
+          height="196"
+          rx="10"
+          fill="#e5f4fb"
+          fill-opacity="0.38"
+          stroke="#036F92"
+          stroke-width="1.2"
+          stroke-dasharray="6 4"
+        />
+        <text x="172" y="42" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+          [REDACTED_INTERNAL_CIDR] // ISOLATED SETTLEMENT ZONE
+        </text>
+
+        <path d="M 124 96 L 176 96" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 304 96 L 348 96" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 468 96 L 508 96" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 408 130 L 408 178 L 508 178" fill="none" stroke="#036F92" stroke-width="1.25" data-beam-path="true" />
+
+        {/* Partner Edge */}
+        <rect x="16" y="62" width="108" height="68" rx="8" fill="#FFFFFF" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="70" y="90" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Partner Edge</text>
+        <text x="70" y="110" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">mTLS Gateway</text>
+
+        {/* Spring Ingest */}
+        <rect x="176" y="62" width="128" height="68" rx="8" fill="#FFFFFF" stroke="#048db7" stroke-width="1.35" />
+        <text x="240" y="90" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Spring Ingest</text>
+        <text x="240" y="110" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">Saga + Outbox</text>
+
+        {/* Kafka Bus */}
+        <rect x="348" y="62" width="120" height="68" rx="8" fill="#d0ecf7" stroke="#048db7" stroke-width="1.35" />
+        <text x="408" y="90" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Kafka Mesh</text>
+        <text x="408" y="110" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">tx.commands</text>
+
+        {/* Core Ledger */}
+        <rect x="508" y="62" width="102" height="68" rx="8" fill="#FFFFFF" stroke="#036F92" stroke-width="1.3" />
+        <text x="559" y="90" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Core Host</text>
+        <text x="559" y="110" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Bulkhead</text>
+
+        {/* Audit Store */}
+        <rect x="508" y="152" width="102" height="50" rx="8" fill="#FFFFFF" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="559" y="175" text-anchor="middle" fill="#072A3A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">AUDIT_LOG</text>
+        <text x="559" y="191" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Hash Chain</text>
+
+        <circle cx="124" cy="96" r="3" fill="#048db7" />
+        <circle cx="176" cy="96" r="3" fill="#048db7" />
+        <circle cx="304" cy="96" r="3" fill="#048db7" />
+        <circle cx="348" cy="96" r="3" fill="#048db7" />
+      </svg>
+    )
+  }
+
+  {
+    resolved === 'lab-flow' && (
+      <svg
+        viewBox="0 0 640 200"
+        class="h-auto w-full select-none"
+        role="img"
+        aria-label="Lab runtime telemetry and kernel boundary packet flow diagram"
+        data-schematic="true"
+      >
+        <defs>
+          <pattern id="grid-lab" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.8" fill="#98cfe3" opacity="0.45" />
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="640" height="200" rx="8" fill="url(#grid-lab)" />
+
+        <path d="M 152 100 L 222 100" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+        <path d="M 382 100 L 452 100" fill="none" stroke="#048db7" stroke-width="1.25" data-beam-path="true" />
+
+        <rect x="20" y="64" width="132" height="72" rx="8" fill="#e5f4fb" stroke="#98cfe3" stroke-width="1.2" />
+        <text x="86" y="95" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">WORKLOAD</text>
+        <text x="86" y="114" text-anchor="middle" fill="#355C70" font-family="JetBrains Mono, monospace" font-size="11">Load Probe</text>
+
+        <rect x="222" y="56" width="160" height="88" rx="8" fill="#FFFFFF" stroke="#048db7" stroke-width="1.4" />
+        <text x="302" y="92" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">KERNEL / ENGINE</text>
+        <text x="302" y="114" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">WAL · cgroup · Loom</text>
+
+        <rect x="452" y="64" width="168" height="72" rx="8" fill="#d0ecf7" stroke="#036F92" stroke-width="1.3" />
+        <text x="536" y="95" text-anchor="middle" fill="#072A3A" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">TELEMETRY</text>
+        <text x="536" y="114" text-anchor="middle" fill="#036F92" font-family="JetBrains Mono, monospace" font-size="11">Verified Metrics</text>
+
+        <circle cx="152" cy="100" r="3" fill="#048db7" />
+        <circle cx="222" cy="100" r="3" fill="#048db7" />
+        <circle cx="382" cy="100" r="3" fill="#048db7" />
+        <circle cx="452" cy="100" r="3" fill="#048db7" />
+      </svg>
+    )
+  }
+</div>

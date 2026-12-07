@@ -1,0 +1,378 @@
+---
+import { PROFILE } from '@data/profile';
+
+export type NavKey = 'home' | 'about' | 'skills' | 'projects' | 'lab' | 'contact' | 'none';
+
+export interface Props {
+  activeNav?: NavKey;
+  showReadingProgress?: boolean;
+}
+
+const { activeNav, showReadingProgress = false } = Astro.props;
+
+const pathname = Astro.url.pathname;
+
+function resolveActiveNav(): NavKey {
+  if (activeNav) return activeNav;
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/about')) return 'about';
+  if (pathname.startsWith('/skills')) return 'skills';
+  if (pathname.startsWith('/projects')) return 'projects';
+  if (pathname.startsWith('/lab')) return 'lab';
+  if (pathname.startsWith('/contact')) return 'contact';
+  return 'none';
+}
+
+const currentNav = resolveActiveNav();
+
+const NAV_LINKS: Array<{ key: Exclude<NavKey, 'none'>; label: string; href: string }> = [
+  { key: 'home', label: 'Home', href: '/' },
+  { key: 'about', label: 'About', href: '/about' },
+  { key: 'skills', label: 'Skills', href: '/skills' },
+  { key: 'projects', label: 'Projects', href: '/projects' },
+  { key: 'lab', label: 'Blog / Lab', href: '/lab' },
+  { key: 'contact', label: 'Contact', href: '/contact' },
+];
+---
+
+<header class="sticky top-3 z-40 mx-auto w-full max-w-[1280px] px-4 sm:px-6 print:hidden">
+  <nav
+    aria-label="Primary Navigation"
+    class="relative flex h-14 items-center justify-between gap-3 rounded-[14px] border border-outline bg-surface/85 px-3 sm:px-4 backdrop-blur-[14px] shadow-[var(--shadow-cerulean-sm)]"
+  >
+    <!-- Brand Mark -->
+    <a
+      href="/"
+      class="focus-sky group inline-flex shrink-0 items-center gap-2.5 rounded-[10px] px-1.5 py-1 text-abyssal-ink"
+      aria-label={`${PROFILE.displayMark} — Home`}
+    >
+      <span
+        class="flex h-8 w-8 items-center justify-center rounded-[8px] border border-outline bg-sky-mist transition-colors duration-150 group-hover:border-vibrant-cerulean group-hover:bg-ice-sky"
+        aria-hidden="true"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#036F92" stroke-width="1.6" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#048DB7" stroke-width="1.6" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#048DB7" stroke-width="1.6" />
+          <path
+            d="M10 6.5h4M6.5 10v4M17.5 10v7.5H10"
+            stroke="#036F92"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="17.5" cy="17.5" r="2.2" fill="#048DB7" />
+        </svg>
+      </span>
+      <span class="font-headline text-sm font-bold tracking-[0.04em] text-abyssal-ink">
+        {PROFILE.displayMark}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <ul class="hidden lg:flex items-center gap-1" role="list">
+      {
+        NAV_LINKS.map((link) => {
+          const isActive = currentNav === link.key;
+          return (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'focus-sky inline-flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-sm transition-colors duration-150',
+                  isActive
+                    ? 'bg-sky-mist font-semibold text-abyssal-ink'
+                    : 'font-medium text-ocean-slate hover:bg-sky-mist/70 hover:text-abyssal-ink',
+                ]}
+              >
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    'h-1.5 w-1.5 rounded-full transition-opacity',
+                    isActive ? 'bg-vibrant-cerulean opacity-100' : 'bg-horizon-blue opacity-0',
+                  ]}
+                />
+                <span>{link.label}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Cmd+K Trigger (Desktop & Tablet) -->
+      <button
+        type="button"
+        data-cmdk-trigger="true"
+        class="focus-sky hidden sm:inline-flex min-h-[36px] items-center gap-2 rounded-[10px] border border-outline bg-surface px-2.5 py-1 font-label text-label-sm text-ocean-slate transition-colors duration-150 hover:border-vibrant-cerulean hover:bg-sky-mist hover:text-abyssal-ink cursor-pointer"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="sr-only">Open command palette: </span>
+        <span class="hidden xl:inline">Search</span>
+        <kbd class="rounded-[4px] border border-outline bg-sky-mist px-1.5 py-0.5 font-label text-label-sm text-abyssal-ink">
+          Cmd+K
+        </kbd>
+      </button>
+
+      <!-- Live Availability / Offline Cache Pill -->
+      <span
+        data-network-status-pill="true"
+        class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm uppercase tracking-[0.06em] text-abyssal-ink"
+      >
+        <span
+          data-network-status-dot="true"
+          class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean"
+          aria-hidden="true"
+        />
+        <span data-network-status-label="true">{PROFILE.telemetry.availabilityCode}</span>
+      </span>
+
+      <!-- Resume.pdf Link -->
+      <a
+        href="/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="focus-sky hidden sm:inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-primary bg-primary px-3 py-1 font-label text-label-sm font-medium text-on-primary transition-colors duration-150 hover:border-vibrant-cerulean hover:bg-vibrant-cerulean"
+      >
+        <span>Resume.pdf</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+
+      <!-- Always-visible 44x44px Mobile Hamburger Button -->
+      <button
+        type="button"
+        data-mobile-menu-toggle="true"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class="focus-sky inline-flex lg:hidden h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] border border-outline bg-surface text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist cursor-pointer"
+      >
+        <svg
+          data-menu-icon-open="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          data-menu-icon-close="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="hidden"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 2px Reading Progress Bar (shown on /projects/[slug] and /lab/[slug]) -->
+    {
+      showReadingProgress && (
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] overflow-hidden rounded-full bg-sky-mist"
+        >
+          <div
+            data-reading-progress="true"
+            class="h-full w-full origin-left scale-x-0 bg-vibrant-cerulean transition-transform duration-75"
+          />
+        </div>
+      )
+    }
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    data-mobile-drawer="true"
+    hidden
+    class="mt-2 rounded-[14px] border border-outline bg-surface/95 p-4 backdrop-blur-[14px] shadow-[var(--shadow-cerulean-md)] lg:hidden"
+  >
+    <div class="mb-3 flex items-center justify-between border-b border-outline/70 pb-3">
+      <span class="font-label text-label-sm uppercase text-ocean-slate">
+        NAV.DIRECTORY // 06_ROUTES
+      </span>
+      <span
+        data-network-status-pill="true"
+        class="inline-flex items-center gap-1.5 rounded-full border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm uppercase tracking-[0.06em] text-abyssal-ink"
+      >
+        <span
+          data-network-status-dot="true"
+          class="h-1.5 w-1.5 rounded-full bg-vibrant-cerulean"
+          aria-hidden="true"
+        />
+        <span data-network-status-label="true">{PROFILE.telemetry.availabilityCode}</span>
+      </span>
+    </div>
+
+    <ul class="grid grid-cols-1 gap-1.5" role="list">
+      {
+        NAV_LINKS.map((link) => {
+          const isActive = currentNav === link.key;
+          return (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'focus-sky flex min-h-[44px] items-center justify-between rounded-[10px] px-3 py-2 text-sm transition-colors',
+                  isActive
+                    ? 'border border-outline bg-ice-sky font-semibold text-abyssal-ink'
+                    : 'border border-transparent font-medium text-ocean-slate hover:bg-sky-mist hover:text-abyssal-ink',
+                ]}
+              >
+                <span class="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'h-2 w-2 rounded-full',
+                      isActive ? 'bg-vibrant-cerulean' : 'bg-horizon-blue/60',
+                    ]}
+                  />
+                  <span>{link.label}</span>
+                </span>
+                <span class="font-label text-label-sm text-ocean-slate">{link.href}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="mt-3 grid grid-cols-2 gap-2 border-t border-outline/70 pt-3">
+      <button
+        type="button"
+        data-cmdk-trigger="true"
+        class="focus-sky inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-outline bg-surface px-3 py-2 font-label text-label-md text-abyssal-ink hover:bg-sky-mist cursor-pointer"
+      >
+        <span>Cmd+K Search</span>
+      </button>
+      <a
+        href="/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="focus-sky inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-primary bg-primary px-3 py-2 font-label text-label-md font-medium text-on-primary hover:bg-vibrant-cerulean"
+      >
+        <span>Resume.pdf</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  let navController: AbortController | null = null;
+
+  function setupNavbar() {
+    if (navController) {
+      navController.abort();
+    }
+    navController = new AbortController();
+    const { signal } = navController;
+
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+    const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+    const openIcon = toggleBtn?.querySelector<SVGElement>('[data-menu-icon-open]');
+    const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-menu-icon-close]');
+
+    const setDrawerOpen = (open: boolean) => {
+      if (!toggleBtn || !drawer) return;
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        drawer.removeAttribute('hidden');
+        openIcon?.classList.add('hidden');
+        closeIcon?.classList.remove('hidden');
+      } else {
+        drawer.setAttribute('hidden', '');
+        openIcon?.classList.remove('hidden');
+        closeIcon?.classList.add('hidden');
+      }
+    };
+
+    if (toggleBtn && drawer) {
+      setDrawerOpen(false);
+
+      toggleBtn.addEventListener(
+        'click',
+        () => {
+          const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          setDrawerOpen(!isExpanded);
+        },
+        { signal },
+      );
+
+      drawer.querySelectorAll('a, button').forEach((item) => {
+        item.addEventListener(
+          'click',
+          () => {
+            setDrawerOpen(false);
+          },
+          { signal },
+        );
+      });
+
+      document.addEventListener(
+        'keydown',
+        (event: KeyboardEvent) => {
+          if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+            setDrawerOpen(false);
+            toggleBtn.focus();
+          }
+        },
+        { signal },
+      );
+    }
+
+    // Reading progress bar update
+    const progressEl = document.querySelector<HTMLElement>('[data-reading-progress]');
+    if (progressEl) {
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - window.innerHeight;
+        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        progressEl.style.transform = `scaleX(${ratio})`;
+      };
+
+      updateProgress();
+      window.addEventListener('scroll', updateProgress, { passive: true, signal });
+      window.addEventListener('resize', updateProgress, { passive: true, signal });
+    }
+  }
+
+  document.addEventListener('astro:page-load', setupNavbar);
+  document.addEventListener('astro:before-swap', () => {
+    if (navController) {
+      navController.abort();
+      navController = null;
+    }
+  });
+</script>

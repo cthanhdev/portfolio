@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1295 >>
+stream
+BT
+/F1 11 Tf
+54 750 Td
+16 TL
+/F1 15 Tf (Phi Cong Thanh \(cthanhdev\) - Backend & Data Engineer) Tj /F1 10.5 Tf T*
+(Email: phicongthanh2007@gmail.com | GitHub: github.com/cthanhdev) Tj T*
+(LinkedIn: linkedin.com/in/phicongthanh | Location: Ho Chi Minh City \(UTC+7\)) Tj T*
+(Education: Ho Chi Minh City Open University \(HCMCOU\) - IT / Computer Science) Tj T*
+( ) Tj T*
+(CORE TECHNICAL STACK:) Tj T*
+(- Backend Runtimes: Java 21, Spring Boot, Spring Security, Python) Tj T*
+(- Data & Messaging: PostgreSQL, SQL, Apache Kafka, Apache Airflow, Apache Spark) Tj T*
+(- Cloud & Infra: Docker, GitHub Actions, Linux) Tj T*
+( ) Tj T*
+(SELECTED ARCHITECTURE & DATA SYSTEMS:) Tj T*
+(1. Spring Edge Gateway \(Java 21, Spring Boot, Spring Security, PostgreSQL, Docker\)) Tj T*
+(   High-throughput API gateway with lock-free token bucket rate limiting \(99.98% SLA\).) Tj T*
+(2. LedgerStream CDC Pipeline \(Python, Apache Kafka, PostgreSQL, Apache Airflow\)) Tj T*
+(   Event-driven transactional outbox & idempotent consumer pipeline \(45M events/day\).) Tj T*
+(3. Spark Warehouse Engine \(Python, Apache Spark, PostgreSQL, Docker\)) Tj T*
+(   Medallion Bronze/Silver/Gold batch lakehouse with 84% Parquet scan reduction.) Tj T*
+( ) Tj T*
+(Interactive web version & print view available at /resume) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001588 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1658
+%%EOF

@@ -1,0 +1,466 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Card25D from '@components/ui/Card25D.astro';
+import Chip from '@components/ui/Chip.astro';
+import Button from '@components/ui/Button.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+import SkeletonBlock from '@components/ui/SkeletonBlock.astro';
+import TechLogo from '@components/ui/TechLogo.astro';
+import { SKILLS } from '@data/skills';
+
+const allLabEntries = (await getCollection('lab')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+
+const featuredEntry =
+  allLabEntries.find((entry) => entry.data.featured) ?? allLabEntries[0];
+const archiveEntries = allLabEntries.filter((entry) => entry.id !== featuredEntry?.id);
+
+const skillMap = new Map(SKILLS.map((s) => [s.id, s]));
+
+const filterPills = [
+  { id: 'all', label: `All Entries (${allLabEntries.length})` },
+  { id: 'Experiments Lab', label: 'Experiments Lab' },
+  { id: 'Architecture / RFC', label: 'Architecture / RFC' },
+  { id: 'Postmortems', label: 'Postmortems' },
+  { id: 'Benchmarks', label: 'Benchmarks' },
+];
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+  });
+}
+---
+
+<BaseLayout
+  title="Engineering Notes & Experiments Lab — Phi Cong Thanh (cthanhdev)"
+  description="Hands-on PostgreSQL WAL experiments, Java 21 Virtual Threads benchmarks, Kafka idempotency RFCs, and Docker cgroup postmortems."
+  activeNav="lab"
+>
+  <section class="dot-matrix-bg border-b border-outline bg-sky-mist/35 py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <p
+          class="font-label text-label-md uppercase tracking-[0.1em] text-deep-cerulean"
+          data-text-scramble="true"
+        >
+          05*/ ENGINEERING NOTES &amp; EXPERIMENTS LAB
+        </p>
+        <h1
+          class="mt-3 font-display text-display-lg text-abyssal-ink"
+          data-split-heading="true"
+        >
+          Benchmarks, RFCs &amp; Postmortems
+        </h1>
+        <p class="mt-4 text-body-lg text-ocean-slate">
+          Reproducible kernel, JVM, and database experiments documenting what broke under load,
+          how we measured it, and the architectural guardrails left behind.
+        </p>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div
+        class="mt-8 flex flex-col gap-4 rounded-[12px] border border-outline bg-surface p-3.5 shadow-[var(--shadow-cerulean-sm)] lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div class="relative w-full lg:max-w-sm">
+          <label for="lab-search" class="sr-only">Search engineering notes and lab experiments</label>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ocean-slate"
+          >
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input
+            id="lab-search"
+            type="search"
+            placeholder="Search WAL, Virtual Threads, Kafka, OOM..."
+            autocomplete="off"
+            class="focus-sky min-h-[44px] w-full rounded-[10px] border border-outline bg-sky-mist/40 pl-9 pr-3 font-body text-body-md text-abyssal-ink placeholder:text-ocean-slate/75 focus:border-vibrant-cerulean focus:bg-surface sm:min-h-[38px]"
+          />
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter lab entries by category"
+          data-sliding-tabs="true"
+        >
+          {
+            filterPills.map((pill, idx) => (
+              <button
+                type="button"
+                data-lab-filter={pill.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'focus-sky min-h-[44px] cursor-pointer rounded-full border px-3.5 py-1.5 font-label text-label-sm uppercase tracking-[0.06em] transition-colors sm:min-h-[36px]',
+                  idx === 0
+                    ? 'border-primary bg-primary text-on-primary'
+                    : 'border-outline bg-surface text-ocean-slate hover:border-vibrant-cerulean hover:bg-sky-mist hover:text-abyssal-ink',
+                ]}
+              >
+                {pill.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Optional ?skeleton=1 preview banner -->
+      <div id="lab-skeleton-banner" class="mt-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-vibrant-cerulean bg-ice-sky px-4 py-2.5">
+          <span class="font-label text-label-sm uppercase text-abyssal-ink">
+            PREVIEW MODE // LOADING SKELETON STATE (?skeleton=1)
+          </span>
+          <a
+            href="/lab"
+            class="focus-sky font-label text-label-sm uppercase text-deep-cerulean underline underline-offset-4"
+          >
+            Exit Skeleton Preview →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
+      <!-- Skeleton State Preview -->
+      <div id="lab-skeleton-container" class="hidden space-y-8">
+        <SkeletonBlock variant="card" />
+        <SkeletonBlock variant="grid" count={3} />
+      </div>
+
+      <!-- Featured 12-Column Lab Card -->
+      {
+        featuredEntry && (
+          <article
+            id="lab-featured-card"
+            data-lab-card="true"
+            data-category={featuredEntry.data.category}
+            data-search={[
+              featuredEntry.data.title,
+              featuredEntry.data.code,
+              featuredEntry.data.category,
+              featuredEntry.data.summary,
+              ...featuredEntry.data.stack,
+            ]
+              .join(' ')
+              .toLowerCase()}
+          >
+            <Card25D
+              tilt={true}
+              spotlight={true}
+              borderBeam={true}
+              padding="lg"
+            >
+              <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div class="space-y-4 lg:col-span-7">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <Chip variant="status">FEATURED EXPERIMENT</Chip>
+                    <span class="rounded-[6px] border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean">
+                      {featuredEntry.data.code}
+                    </span>
+                    <Chip variant="tag">{featuredEntry.data.category}</Chip>
+                  </div>
+
+                  <h2 class="font-headline text-headline-lg text-abyssal-ink">
+                    <a
+                      href={`/lab/${featuredEntry.id}`}
+                      class="focus-sky rounded-[4px] transition-colors hover:text-deep-cerulean"
+                    >
+                      {featuredEntry.data.title}
+                    </a>
+                  </h2>
+
+                  <p class="text-body-lg text-ocean-slate">{featuredEntry.data.summary}</p>
+
+                  <div class="flex flex-wrap items-center gap-4 font-label text-label-sm uppercase text-ocean-slate">
+                    <span>{formatDate(featuredEntry.data.publishedAt)}</span>
+                    <span>·</span>
+                    <span>{featuredEntry.data.readTime}</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    {featuredEntry.data.stack.map((techId) => {
+                      const skill = skillMap.get(techId);
+                      return (
+                        <span class="inline-flex items-center gap-1.5 rounded-[8px] border border-outline/80 bg-surface px-2.5 py-1 font-label text-label-sm text-abyssal-ink">
+                          <TechLogo id={techId} size={16} />
+                          <span>{skill ? skill.name : techId}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  <div class="pt-2">
+                    <Button
+                      href={`/lab/${featuredEntry.id}`}
+                      variant="primary"
+                      size="md"
+                      magnetic={true}
+                    >
+                      Read Full Experiment →
+                    </Button>
+                  </div>
+                </div>
+
+                <!-- ASCII Telemetry Window -->
+                <div class="lg:col-span-5">
+                  <div class="overflow-hidden rounded-[12px] border border-outline bg-sky-mist/55 shadow-[var(--shadow-cerulean-sm)]">
+                    <div class="flex items-center justify-between border-b border-outline bg-surface px-4 py-2.5">
+                      <span class="font-label text-label-sm uppercase text-deep-cerulean">
+                        [ASCII_TELEMETRY // {featuredEntry.data.code}]
+                      </span>
+                      <span class="font-label text-label-sm uppercase text-ocean-slate">
+                        VERIFIED
+                      </span>
+                    </div>
+                    <pre
+                      tabindex="0"
+                      aria-label={`ASCII telemetry preview for ${featuredEntry.data.code}`}
+                      class="focus-sky overflow-x-auto p-4 font-label text-xs leading-relaxed text-abyssal-ink"
+                    >{featuredEntry.data.asciiPreview.trim()}</pre>
+                    {featuredEntry.data.benchmarks && (
+                      <div class="grid grid-cols-2 gap-2 border-t border-outline bg-surface p-3">
+                        {featuredEntry.data.benchmarks.slice(0, 2).map((b) => (
+                          <div class="rounded-[8px] border border-outline/70 bg-sky-mist/40 px-3 py-2">
+                            <p class="font-label text-label-sm uppercase text-ocean-slate">
+                              {b.label}
+                            </p>
+                            <p class="tabular-nums mt-0.5 font-headline text-sm font-bold text-abyssal-ink">
+                              {b.value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card25D>
+          </article>
+        )
+      }
+
+      <!-- 3-Column Archive Grid -->
+      <div
+        id="lab-archive-grid"
+        class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+        data-stagger-grid="true"
+      >
+        {
+          archiveEntries.map((entry) => {
+            const searchTokens = [
+              entry.data.title,
+              entry.data.code,
+              entry.data.category,
+              entry.data.summary,
+              ...entry.data.stack,
+            ]
+              .join(' ')
+              .toLowerCase();
+
+            return (
+              <article
+                data-stagger-item="true"
+                data-lab-card="true"
+                data-category={entry.data.category}
+                data-search={searchTokens}
+                class="flex flex-col"
+              >
+                <Card25D
+                  tilt={true}
+                  spotlight={true}
+                  padding="md"
+                  class="flex-1"
+                  surfaceClass="flex flex-col justify-between gap-5"
+                >
+                  <div class="space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="rounded-[6px] border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm uppercase text-deep-cerulean">
+                        {entry.data.code}
+                      </span>
+                      <Chip variant="tag">{entry.data.category}</Chip>
+                    </div>
+
+                    <h2 class="font-headline text-headline-sm text-abyssal-ink">
+                      <a
+                        href={`/lab/${entry.id}`}
+                        class="focus-sky rounded-[4px] transition-colors hover:text-deep-cerulean"
+                      >
+                        {entry.data.title}
+                      </a>
+                    </h2>
+
+                    <p class="text-body-md text-ocean-slate">{entry.data.summary}</p>
+
+                    <pre
+                      tabindex="0"
+                      aria-label={`ASCII telemetry preview for ${entry.data.code}`}
+                      class="focus-sky overflow-x-auto rounded-[8px] border border-outline/80 bg-sky-mist/45 p-3 font-label text-xs leading-relaxed text-abyssal-ink"
+                    >{entry.data.asciiPreview.trim()}</pre>
+                  </div>
+
+                  <div class="space-y-3.5 border-t border-outline/70 pt-4">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      {entry.data.stack.map((techId) => {
+                        const skill = skillMap.get(techId);
+                        return (
+                          <span class="inline-flex items-center gap-1 rounded-[6px] border border-outline/80 bg-surface px-2 py-0.5 font-label text-label-sm text-abyssal-ink">
+                            <TechLogo id={techId} size={14} />
+                            <span>{skill ? skill.name : techId}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-label text-label-sm uppercase text-ocean-slate">
+                        {formatDate(entry.data.publishedAt)} · {entry.data.readTime}
+                      </span>
+                      <a
+                        href={`/lab/${entry.id}`}
+                        class="focus-sky font-label text-label-sm uppercase text-deep-cerulean underline-offset-4 hover:underline"
+                      >
+                        Read →
+                      </a>
+                    </div>
+                  </div>
+                </Card25D>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <!-- Empty State -->
+      <div id="lab-empty-state" class="hidden">
+        <EmptyState
+          code="[ 0_LAB_NOTES // QUERY_EMPTY ]"
+          title="No engineering notes match your query"
+          message="Clear the search input or reset category filters to browse all experiments, RFCs, benchmarks, and postmortems."
+          resetLabel="Reset Filters"
+          resetId="lab-reset-btn"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { reAnimateGrid } from '@lib/motion/interactions';
+
+    function initLabFilter() {
+      const searchInput = document.getElementById('lab-search') as HTMLInputElement | null;
+      const filterButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-lab-filter]'),
+      );
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-card]'));
+      const archiveGrid = document.getElementById('lab-archive-grid');
+      const emptyState = document.getElementById('lab-empty-state');
+      const resetBtn = document.getElementById('lab-reset-btn');
+      const skeletonContainer = document.getElementById('lab-skeleton-container');
+      const skeletonBanner = document.getElementById('lab-skeleton-banner');
+      const featuredCard = document.getElementById('lab-featured-card');
+
+      if (!searchInput || cards.length === 0) return;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('skeleton') === '1' && skeletonContainer && skeletonBanner) {
+        skeletonBanner.classList.remove('hidden');
+        skeletonContainer.classList.remove('hidden');
+        featuredCard?.classList.add('hidden');
+        archiveGrid?.classList.add('hidden');
+        return;
+      }
+
+      let activeCategory = 'all';
+
+      const applyFilters = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleTotal = 0;
+        let visibleArchive = 0;
+
+        for (const card of cards) {
+          const category = card.dataset.category ?? '';
+          const haystack = card.dataset.search ?? '';
+          const matchesCategory = activeCategory === 'all' || category === activeCategory;
+          const matchesQuery = query.length === 0 || haystack.includes(query);
+          const show = matchesCategory && matchesQuery;
+
+          card.classList.toggle('hidden', !show);
+          if (show) {
+            visibleTotal += 1;
+            if (card.id !== 'lab-featured-card') {
+              visibleArchive += 1;
+            }
+          }
+        }
+
+        if (archiveGrid) {
+          archiveGrid.classList.toggle('hidden', visibleArchive === 0);
+        }
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', visibleTotal > 0);
+        }
+      };
+
+      const setActiveButton = (selectedId: string) => {
+        activeCategory = selectedId;
+        for (const btn of filterButtons) {
+          const isSelected = btn.dataset.labFilter === selectedId;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.classList.toggle('bg-primary', isSelected);
+          btn.classList.toggle('text-on-primary', isSelected);
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-surface', !isSelected);
+          btn.classList.toggle('text-ocean-slate', !isSelected);
+          btn.classList.toggle('border-outline', !isSelected);
+        }
+        applyFilters();
+        if (archiveGrid && !archiveGrid.classList.contains('hidden')) {
+          reAnimateGrid(archiveGrid);
+        }
+      };
+
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      for (const btn of filterButtons) {
+        btn.addEventListener(
+          'click',
+          () => setActiveButton(btn.dataset.labFilter ?? 'all'),
+          { signal },
+        );
+      }
+
+      searchInput.addEventListener('input', applyFilters, { signal });
+
+      if (resetBtn) {
+        resetBtn.addEventListener(
+          'click',
+          () => {
+            searchInput.value = '';
+            setActiveButton('all');
+            searchInput.focus();
+          },
+          { signal },
+        );
+      }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => controller.abort(),
+        { once: true },
+      );
+    }
+
+    document.addEventListener('astro:page-load', initLabFilter);
+  </script>
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+import '@styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import CmdKModal from '@components/interactive/CmdKModal.astro';
+import OfflineBanner from '@components/interactive/OfflineBanner.astro';
+import Footer from '@components/layout/Footer.astro';
+import Navbar, { type NavKey } from '@components/layout/Navbar.astro';
+import { PROFILE } from '@data/profile';
+
+export interface Props {
+  title: string;
+  description?: string;
+  activeNav?: NavKey;
+  showReadingProgress?: boolean;
+}
+
+const {
+  title,
+  description = PROFILE.tagline,
+  activeNav = 'none',
+  showReadingProgress = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://cthanhdev.dev');
+const formattedTitle = title.includes(PROFILE.handle) || title.includes(PROFILE.name)
+  ? title
+  : `${title} — ${PROFILE.handle} // ${PROFILE.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#036F92" />
+    <title>{formattedTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.toString()} />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={formattedTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.toString()} />
+    <meta property="og:site_name" content={`${PROFILE.displayMark} // ${PROFILE.name}`} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={formattedTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+  <body class="dot-matrix-bg flex min-h-screen flex-col bg-surface text-abyssal-ink">
+    <a
+      href="#main-content"
+      class="focus-sky sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:border focus:border-vibrant-cerulean focus:bg-surface focus:px-4 focus:py-2 focus:font-label focus:text-label-md focus:text-abyssal-ink focus:shadow-[var(--shadow-cerulean-md)]"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar activeNav={activeNav} showReadingProgress={showReadingProgress} />
+    <OfflineBanner />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CmdKModal />
+
+    <script>
+      import { initMotion } from '@lib/motion/index';
+      initMotion();
+    </script>
+  </body>
+</html>

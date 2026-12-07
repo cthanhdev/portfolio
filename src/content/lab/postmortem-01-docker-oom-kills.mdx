@@ -1,0 +1,83 @@
+---
+title: "Postmortem-01: Fixing Silent JVM Docker OOM Kills (Exit Code 137) in Staging"
+code: "POSTMORTEM #01"
+category: "Postmortems"
+publishedAt: "2026-01-22"
+readTime: "6 min read"
+summary: "Root-cause analysis of intermittent Exit Code 137 restarts on containerized Spring Boot workers, tracing off-heap Metaspace and Direct ByteBuffer growth past Linux cgroup v2 limits."
+stack:
+  - "docker"
+  - "java"
+  - "spring-boot"
+  - "linux"
+asciiPreview: |
+  [Container Limit: 512 MB cgroup v2]
+  Heap (-Xmx384m) + Metaspace (110m) + DirectBuffers (64m) + ThreadStacks (48m)
+  ──> Total RSS: 606 MB > 512 MB ──> Linux Kernel OOM Killer (SIGKILL / Exit 137)
+relatedProjectSlug: "spring-edge-gateway"
+featured: false
+benchmarks:
+  - label: "Incident Duration"
+    value: "42 min (Staging)"
+  - label: "Root Cause"
+    value: "Unbounded Native Memory"
+  - label: "Fix Verification"
+    value: "0 OOMs / 30 Days"
+  - label: "Headroom Policy"
+    value: "MaxRAMPercentage=65%"
+---
+
+## Incident Summary
+
+During a staging soak test of our Spring Boot worker containers (`512 MB` Docker memory limit), three replicas terminated abruptly with **Exit Code 137 (`SIGKILL`)** despite heap telemetry showing only `62%` JVM heap utilization right before termination.
+
+No `java.lang.OutOfMemoryError` appeared in application logs because the **Linux Kernel OOM Killer** terminated the JVM process at the `cgroup v2` boundary before the garbage collector ever ran out of heap space.
+
+## Timeline (UTC+7)
+
+- **14:10** — Burst soak test begins (`3,000 req/min` payload compression + Netty HTTP client calls).
+- **14:24** — Container RSS climbs steadily past `480 MB`; JVM Heap remains stable at `~240 MB`.
+- **14:29** — `dmesg` records `Memory cgroup out of memory: Killed process 1 (java)` -> container restarts (`Exit 137`).
+- **14:46** — Native Memory Tracking (`NMT`) enabled in staging; off-heap `Internal` (Direct ByteBuffers) and `Metaspace` growth isolated.
+- **14:52** — Explicit JVM memory flags and `MaxDirectMemorySize` bounds deployed; soak test passes cleanly for 4 hours.
+
+## Root Cause Analysis
+
+When `-Xmx` is set too close to the container limit (or omitted with aggressive defaults like `-XX:MaxRAMPercentage=75.0` on small `512 MB` containers), engineers often forget that **JVM Heap is only part of container RSS**:
+
+```text
+Container Total Memory =
+    Heap (-Xmx)
+  + Metaspace (unbounded by default unless capped!)
+  + Code Cache (~48-128 MB)
+  + Direct ByteBuffers (Netty / NIO / Kafka clients)
+  + Thread Stacks (1 MB * active threads)
+  + Native glibc / JNI allocations
+```
+
+On our `512 MB` container, `-XX:MaxRAMPercentage=75.0` gave `384 MB` strictly to Heap, leaving only `128 MB` for Metaspace (`~110 MB`), Netty Direct Buffers (`64 MB`), Code Cache, and Thread Stacks—guaranteeing a cgroup breach under peak Netty buffer pooling.
+
+## Corrective Action & Container Dockerfile Standard
+
+We standardized a deterministic JVM memory budget in our production Docker entrypoint and enabled `ExitOnOutOfMemoryError` so OOM conditions fail cleanly with diagnostics rather than zombie states:
+
+```dockerfile
+# Dockerfile (Excerpt — Standardized JVM Container Memory Budget)
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY target/service.jar app.jar
+
+ENV JAVA_TOOL_OPTIONS="\
+  -XX:MaxRAMPercentage=62.0 \
+  -XX:MaxMetaspaceSize=128m \
+  -XX:MaxDirectMemorySize=96m \
+  -XX:+ExitOnOutOfMemoryError \
+  -XX:NativeMemoryTracking=summary"
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+```
+
+## Preventive Guardrails Added
+
+1. **Automated CI Budget Check:** GitHub Actions lints service Helm/Compose manifests to reject any JVM container below `768 MB` without explicit `-XX:MaxMetaspaceSize` and `-XX:MaxDirectMemorySize` caps.
+2. **Container RSS vs Heap Alerting:** Prometheus alerts fire whenever `container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.85`, giving early warning of native leaks before kernel `SIGKILL`.

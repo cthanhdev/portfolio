@@ -1,0 +1,195 @@
+@import "./tokens.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-ice-sky);
+    color: var(--color-abyssal-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Sky-Tech Editorial 24px architectural dot-matrix canvas */
+.dot-matrix-bg {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(
+    rgba(152, 207, 227, 0.35) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 24px 24px;
+}
+
+/* Tabular numerals for telemetry, KPIs, progress counters, timestamps */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible Sky-Tech focus ring */
+.focus-sky:focus-visible {
+  outline: 2px solid var(--color-vibrant-cerulean);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(4, 141, 183, 0.22);
+}
+
+/* Skeleton shimmer (Sky Mist -> Ice Sky), respects prefers-reduced-motion */
+@keyframes sky-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-sky-mist) 0%,
+    var(--color-ice-sky) 50%,
+    var(--color-sky-mist) 100%
+  );
+  background-size: 200% 100%;
+  animation: sky-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: var(--color-sky-mist);
+  }
+}
+
+/* Cerulean spotlight overlay helper (driven by CSS vars --spotlight-x / --spotlight-y) */
+[data-spotlight] {
+  position: relative;
+}
+
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    240px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+    rgba(4, 141, 183, 0.1),
+    transparent 70%
+  );
+}
+
+[data-spotlight]:hover::after {
+  opacity: 1;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  [data-spotlight]::after {
+    display: none;
+  }
+}
+
+/* Typography scale (strictly >= 11px minimum across all labels) */
+.text-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.text-headline-lg {
+  font-family: var(--font-headline);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.text-headline-md {
+  font-family: var(--font-headline);
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.text-headline-sm {
+  font-family: var(--font-headline);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.text-label-md {
+  font-family: var(--font-label);
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+.text-label-sm {
+  font-family: var(--font-label);
+  font-size: 0.6875rem; /* 11px minimum enforced */
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+/* Border beam animation */
+@keyframes sky-border-beam {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.border-beam-runner {
+  animation: sky-border-beam var(--beam-duration, 7s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam-runner {
+    animation: none;
+    opacity: 0.35;
+  }
+}

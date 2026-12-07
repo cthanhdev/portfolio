@@ -1,0 +1,66 @@
+---
+title: "Core Banking Ledger & Settlement Sync Mesh"
+code: "SYSTEM_04"
+category: "Distributed Systems"
+status: "ENTERPRISE_NDA"
+summary: "Sanitized architectural overview of an asynchronous settlement synchronization bridge connecting legacy core banking ledgers with modern Spring Boot microservices over Apache Kafka."
+metrics:
+  - label: "Settlement Latency"
+    value: "< 350 ms"
+    detail: "Sanitized p95 async replication SLA"
+  - label: "Reconciliation Accuracy"
+    value: "99.999%"
+    detail: "Automated end-of-day zero-variance audit"
+  - label: "Peak Batch Burst"
+    value: "6,200 TPS"
+    detail: "End-of-month payroll clearing window"
+  - label: "Audit Retention"
+    value: "7 Years"
+    detail: "Immutable append-only compliance trail"
+stack:
+  - "java"
+  - "spring-boot"
+  - "apache-kafka"
+  - "docker"
+topologyType: "nda-mesh"
+isNda: true
+ndaOrganization: "Regional Financial Technology Partner (Sanitized under NDA)"
+ndaNotice: "Source repositories, internal CIDR blocks, proprietary message schemas, and client identifiers are withheld under strict non-disclosure agreement. Architectural patterns below are generalized for technical evaluation."
+year: "2026"
+role: "Backend Systems Engineer"
+featured: false
+order: 4
+---
+
+## NDA Transparency & Scope Notice
+
+Specific implementation source code, internal network topologies (`[REDACTED_INTERNAL_CIDR]`), database table names, and proprietary ISO-8583 / ISO-20022 mapping rules remain confidential under client NDA. The breakdown below documents the **sanitized architectural patterns**, failure-isolation boundaries, and engineering trade-offs applied.
+
+## Sanitized Problem Statement
+
+Legacy core banking ledgers frequently expose synchronous, rate-constrained host interfaces that degrade catastrophically when exposed directly to mobile and partner API bursts. The engagement required a decoupling synchronization mesh capable of:
+
+1. Absorbing sudden clearing bursts without overloading the core host.
+2. Guaranteeing strict per-account sequential consistency for debit/credit postings.
+3. Producing an immutable, cryptographically verifiable audit log for compliance reviews.
+
+## Generalized Sync Mesh Topology
+
+```text
+[Partner Edge] ──(mTLS)──> [Spring Boot Ingest] ──(Outbox)──> [Kafka: tx.commands]
+                                                                       │
+[Core Ledger Host] <──(Adaptive Bulkhead)── [Settlement Worker] <──────┘
+        │                                          │
+        └──> [Reconciliation Audit Store] <────────┘ (Immutable Hash Chain)
+```
+
+### Key Architectural Decisions
+
+- **Bounded Concurrency Bulkheads:** Outbound calls to the core ledger run behind isolated Resilience4j semaphores so slow host responses never exhaust worker threads serving read-only balance caches.
+- **Compensating Saga State Machine:** Every settlement step transitions through explicit persisted states (`INITIATED -> RESERVED -> DISPATCHED -> SETTLED | COMPENSATED`), enabling safe automated recovery after partial network partitions.
+- **Deterministic Partition Keys:** Kafka commands partition strictly by sanitized account surrogate key, ensuring debits and reversals for any single account are never reordered.
+- **Containerized Contract Verification:** All internal service contracts were validated inside isolated Docker test harnesses prior to staging promotion without touching production financial data.
+
+## Requesting a Live Technical Walkthrough
+
+While code artifacts cannot be published publicly, I am available for a live, NDA-compliant whiteboard walkthrough covering the concurrency model, saga state transitions, and reconciliation tooling used in this architecture.
