@@ -91,7 +91,30 @@ To add a new technology slot:
 - **Timeline & Credentials:** Edit [experience.ts](file:///D:/02-Projects/cthanhdev-portfolio/src/data/experience.ts).
 - **Resume / CV:** Update the `/resume` route or place a static PDF at `public/resume.pdf` and point `PROFILE.contact.resumeHref` to `/resume.pdf` if serving a downloadable binary file directly.
 
-## 5. Pre-Publish Validation
+## 5. Adding Audio Tracks to Mini Music Console (`public/audio/` & `src/data/playlist.ts`)
+
+The persistent `MiniMusicPlayer` ships with 3 zero-dependency **Web Audio API** ambient/lo-fi synth presets (`sky-drift`, `kafka-pulse`, `midnight-ops`) and also supports local `.mp3` / `.ogg` audio files:
+
+1. Drop your audio file (e.g. `my-track.mp3` or `my-track.ogg`) into `public/audio/`.
+2. Register a new `TrackItem` entry in `PLAYLIST` inside [playlist.ts](file:///D:/02-Projects/cthanhdev-portfolio/src/data/playlist.ts):
+
+```ts
+{
+  id: 'custom-lofi',
+  title: '04 // CUSTOM_LOFI',
+  subtitle: 'Local MP3 · 80 BPM',
+  bpm: 80,
+  mode: 'file',
+  src: '/audio/my-track.mp3',
+  synthPreset: 'sky-drift', // Automatic fallback if the file is missing or fails to decode
+  durationSec: 210,
+},
+```
+
+- Keep `id` unique across `PLAYLIST` and `bpm` > 0 (used by the synth fallback and pulse timing).
+- If a file path is missing or fails browser decoding, `SkyAudioEngine` gracefully falls back to the configured `synthPreset` so playback never crashes.
+
+## 6. Pre-Publish Validation
 
 Always run:
 

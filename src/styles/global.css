@@ -30,11 +30,10 @@
   }
 }
 
-/* Sky-Tech Editorial 24px architectural dot-matrix canvas */
+/* Sky-Tech Editorial 24px architectural dot-matrix canvas (transparent overlay) */
 .dot-matrix-bg {
-  background-color: var(--color-surface);
   background-image: radial-gradient(
-    rgba(152, 207, 227, 0.35) 1.25px,
+    rgba(152, 207, 227, 0.36) 1.25px,
     transparent 1.25px
   );
   background-size: 24px 24px;
@@ -191,5 +190,80 @@
   .border-beam-runner {
     animation: none;
     opacity: 0.35;
+  }
+}
+
+/* Persistent Mini Music Player (#sky-music-player) Sky-Tech styling */
+#sky-music-player [data-eq-bar] {
+  transform-origin: bottom center;
+  transition: height 90ms ease-out, transform 140ms ease-out, opacity 140ms ease-out;
+  will-change: height, transform;
+}
+
+#sky-music-player input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+#sky-music-player input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-outline);
+}
+
+#sky-music-player input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-primary);
+  box-shadow: 0 2px 6px rgba(3, 111, 146, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+#sky-music-player input[type="range"]:hover::-webkit-slider-thumb {
+  background: var(--color-vibrant-cerulean);
+  transform: scale(1.1);
+}
+
+#sky-music-player input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-outline);
+}
+
+#sky-music-player input[type="range"]::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface);
+  background: var(--color-primary);
+  box-shadow: 0 2px 6px rgba(3, 111, 146, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+#sky-music-player input[type="range"]:hover::-moz-range-thumb {
+  background: var(--color-vibrant-cerulean);
+  transform: scale(1.1);
+}
+
+#sky-music-player input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-vibrant-cerulean);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sky-music-player,
+  #sky-music-player * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

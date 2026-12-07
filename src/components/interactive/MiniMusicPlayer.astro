@@ -1,0 +1,709 @@
+---
+import { PLAYLIST } from '@data/playlist';
+import { formatDuration } from '@lib/audio/engine';
+---
+
+<aside
+  id="sky-music-player"
+  transition:persist="sky-audio-player"
+  data-music-player="true"
+  aria-label="Ambient Audio Player"
+  class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2 print:hidden transition-opacity duration-200"
+>
+  <!-- Expanded Mini Console Panel -->
+  <section
+    id="sky-music-console"
+    data-player-console="true"
+    hidden
+    aria-label="Audio console controls"
+    class="w-[304px] max-w-[calc(100vw-2rem)] rounded-[14px] border border-outline bg-surface/95 p-3.5 backdrop-blur-[14px] shadow-[var(--shadow-cerulean-md)]"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-2 border-b border-outline/70 pb-2.5">
+      <span class="font-label text-label-sm uppercase text-ocean-slate">
+        [AUDIO_DECK // SKY_AUDIO]
+      </span>
+      <div class="flex items-center gap-1.5">
+        <span
+          data-player-status-badge="true"
+          class="inline-flex items-center rounded-full border border-outline bg-sky-mist px-2 py-0.5 font-label text-label-sm uppercase text-abyssal-ink"
+        >
+          STANDBY
+        </span>
+        <button
+          type="button"
+          data-player-collapse="true"
+          aria-label="Collapse audio console"
+          class="focus-sky inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[8px] border border-transparent text-ocean-slate transition-colors hover:border-outline hover:bg-sky-mist hover:text-abyssal-ink cursor-pointer"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="m6 9 6 6 6-6"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Track Info & Progress -->
+    <div class="mt-3">
+      <div class="flex items-baseline justify-between gap-2">
+        <p
+          data-console-track-title="true"
+          class="truncate font-headline text-sm font-semibold text-abyssal-ink"
+        >
+          {PLAYLIST[0].title}
+        </p>
+        <span
+          data-console-time="true"
+          class="shrink-0 tabular-nums font-label text-label-sm text-deep-cerulean"
+        >
+          00:00 / {formatDuration(PLAYLIST[0].durationSec)}
+        </span>
+      </div>
+      <p
+        data-console-track-subtitle="true"
+        class="mt-0.5 truncate font-label text-label-sm text-ocean-slate"
+      >
+        {PLAYLIST[0].subtitle}
+      </p>
+
+      <div
+        aria-hidden="true"
+        class="mt-2 h-1 w-full overflow-hidden rounded-full bg-ice-sky"
+      >
+        <div
+          data-player-progress="true"
+          class="h-full w-full origin-left scale-x-0 bg-primary transition-transform duration-150"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Transport & Volume Controls -->
+    <div class="mt-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          data-player-prev="true"
+          aria-label="Previous track"
+          class="focus-sky inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[9px] border border-outline bg-surface text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist cursor-pointer"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M6 6v12M18 6l-8.5 6L18 18V6Z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-player-console-toggle="true"
+          aria-label="Play ambient audio"
+          class="focus-sky inline-flex min-h-[36px] min-w-[40px] items-center justify-center rounded-[9px] border border-primary bg-primary text-on-primary transition-colors hover:border-vibrant-cerulean hover:bg-vibrant-cerulean cursor-pointer"
+        >
+          <svg
+            data-icon-play="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+          </svg>
+          <svg
+            data-icon-pause="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="hidden"
+            aria-hidden="true"
+          >
+            <rect x="7" y="5.5" width="3.5" height="13" rx="1" />
+            <rect x="13.5" y="5.5" width="3.5" height="13" rx="1" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-player-next="true"
+          aria-label="Next track"
+          class="focus-sky inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[9px] border border-outline bg-surface text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist cursor-pointer"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M18 6v12M6 6l8.5 6L6 18V6Z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mute + Volume Slider -->
+      <div class="flex min-w-0 flex-1 items-center gap-1.5 pl-1">
+        <button
+          type="button"
+          data-player-mute="true"
+          aria-label="Mute audio"
+          aria-pressed="false"
+          class="focus-sky inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-[9px] border border-outline bg-surface text-ocean-slate transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist hover:text-abyssal-ink cursor-pointer"
+        >
+          <svg
+            data-icon-unmuted="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg
+            data-icon-muted="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="hidden"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6M21 9l-5 6"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="35"
+          data-player-volume="true"
+          aria-label="Audio volume"
+          class="sky-volume-slider focus-sky min-h-[36px] w-full cursor-pointer"
+        />
+      </div>
+    </div>
+
+    <!-- Background Sync Toggle -->
+    <div class="mt-2.5 flex items-center justify-between border-t border-outline/70 pt-2.5">
+      <span class="font-label text-label-sm text-ocean-slate">
+        Canvas Stroke Reactive
+      </span>
+      <button
+        type="button"
+        data-bg-sync="true"
+        aria-pressed="true"
+        class="focus-sky inline-flex min-h-[36px] items-center gap-2 rounded-[8px] border border-outline bg-sky-mist px-2.5 py-1 font-label text-label-sm font-medium text-abyssal-ink transition-colors hover:border-vibrant-cerulean cursor-pointer"
+      >
+        <span>BG Sync</span>
+        <span data-bg-sync-state="true" class="text-deep-cerulean font-semibold">ON</span>
+      </button>
+    </div>
+
+    <!-- Track Selector List -->
+    <ul class="mt-2.5 space-y-1 border-t border-outline/70 pt-2.5" role="list">
+      {
+        PLAYLIST.map((track, index) => (
+          <li>
+            <button
+              type="button"
+              data-player-track-id={track.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'focus-sky flex min-h-[36px] w-full items-center justify-between gap-2 rounded-[8px] border px-2.5 py-1.5 text-left transition-colors cursor-pointer',
+                index === 0
+                  ? 'border-outline bg-sky-mist text-abyssal-ink'
+                  : 'border-transparent bg-transparent text-ocean-slate hover:bg-sky-mist/60 hover:text-abyssal-ink',
+              ]}
+            >
+              <span class="truncate font-label text-label-sm font-medium text-abyssal-ink">
+                {track.title}
+              </span>
+              <span class="shrink-0 font-label text-label-sm text-ocean-slate">
+                {track.bpm} BPM
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Collapsed Floating Pill -->
+  <div
+    id="sky-music-pill"
+    class="flex min-h-[44px] items-center gap-2 rounded-[14px] border border-outline bg-surface/88 px-2 py-1 backdrop-blur-[14px] shadow-[var(--shadow-cerulean-md)]"
+  >
+    <button
+      type="button"
+      data-player-pill-toggle="true"
+      aria-label="Play ambient audio"
+      class="focus-sky inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-[10px] border border-primary bg-primary text-on-primary transition-colors hover:border-vibrant-cerulean hover:bg-vibrant-cerulean cursor-pointer"
+    >
+      <svg
+        data-icon-play="true"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+      </svg>
+      <svg
+        data-icon-pause="true"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        class="hidden"
+        aria-hidden="true"
+      >
+        <rect x="7" y="5.5" width="3.5" height="13" rx="1" />
+        <rect x="13.5" y="5.5" width="3.5" height="13" rx="1" />
+      </svg>
+    </button>
+
+    <!-- 5-Bar Live Equalizer -->
+    <div
+      data-player-eq="true"
+      aria-hidden="true"
+      class="flex h-5 items-end gap-[3px] px-0.5"
+    >
+      <span data-eq-bar="0" class="w-[2.5px] rounded-full bg-vibrant-cerulean transition-[height] duration-75" style="height: 4px;"></span>
+      <span data-eq-bar="1" class="w-[2.5px] rounded-full bg-vibrant-cerulean transition-[height] duration-75" style="height: 7px;"></span>
+      <span data-eq-bar="2" class="w-[2.5px] rounded-full bg-vibrant-cerulean transition-[height] duration-75" style="height: 5px;"></span>
+      <span data-eq-bar="3" class="w-[2.5px] rounded-full bg-vibrant-cerulean transition-[height] duration-75" style="height: 8px;"></span>
+      <span data-eq-bar="4" class="w-[2.5px] rounded-full bg-vibrant-cerulean transition-[height] duration-75" style="height: 4px;"></span>
+    </div>
+
+    <!-- Track Label (compact on <640px mobile) -->
+    <span
+      data-pill-track-label="true"
+      class="max-w-[82px] truncate font-label text-label-sm font-medium text-abyssal-ink sm:max-w-[152px]"
+    >
+      {PLAYLIST[0].title}
+    </span>
+
+    <!-- Expand Console Toggle -->
+    <button
+      type="button"
+      data-player-expand="true"
+      aria-expanded="false"
+      aria-controls="sky-music-console"
+      aria-label="Expand audio console"
+      class="focus-sky inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-[10px] border border-outline bg-surface text-abyssal-ink transition-colors hover:border-vibrant-cerulean hover:bg-sky-mist cursor-pointer"
+    >
+      <svg
+        data-expand-chevron="true"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        class="transition-transform duration-200"
+        aria-hidden="true"
+      >
+        <path
+          d="m18 15-6-6-6 6"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+<style>
+  .sky-volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  .sky-volume-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #98cfe3;
+  }
+
+  .sky-volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 9999px;
+    background: #036f92;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(7, 42, 58, 0.25);
+  }
+
+  .sky-volume-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #98cfe3;
+  }
+
+  .sky-volume-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #036f92;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(7, 42, 58, 0.25);
+  }
+</style>
+
+<script>
+  import { formatDuration, skyAudioEngine, type AudioEngineState } from '@lib/audio/engine';
+  import { prefersReducedMotion } from '@lib/motion/registry';
+
+  let overlayObserver: MutationObserver | null = null;
+
+  function syncOverlayYield(): void {
+    const root = document.getElementById('sky-music-player');
+    if (!root) return;
+
+    const cmdkModal = document.getElementById('cmdk-modal');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+
+    const cmdkOpen = Boolean(cmdkModal && !cmdkModal.hasAttribute('hidden'));
+    const drawerOpen = Boolean(mobileDrawer && !mobileDrawer.hasAttribute('hidden'));
+    const shouldYield = cmdkOpen || drawerOpen;
+
+    if (shouldYield) {
+      if (document.activeElement instanceof HTMLElement && root.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      root.classList.add('pointer-events-none', 'opacity-0');
+      root.setAttribute('aria-hidden', 'true');
+    } else {
+      root.classList.remove('pointer-events-none', 'opacity-0');
+      root.removeAttribute('aria-hidden');
+    }
+  }
+
+  function bindOverlayObservers(): void {
+    if (overlayObserver) {
+      overlayObserver.disconnect();
+      overlayObserver = null;
+    }
+
+    const targets = [
+      document.getElementById('cmdk-modal'),
+      document.getElementById('mobile-nav-drawer'),
+    ].filter((el): el is HTMLElement => el !== null);
+
+    if (targets.length > 0 && typeof MutationObserver !== 'undefined') {
+      overlayObserver = new MutationObserver(() => {
+        syncOverlayYield();
+      });
+      targets.forEach((target) => {
+        overlayObserver?.observe(target, {
+          attributes: true,
+          attributeFilter: ['hidden'],
+        });
+      });
+    }
+
+    syncOverlayYield();
+  }
+
+  function initMiniMusicPlayer(): void {
+    const root = document.getElementById('sky-music-player');
+    if (!root) return;
+
+    bindOverlayObservers();
+
+    if (root.dataset.playerInitialized === 'true') {
+      return;
+    }
+    root.dataset.playerInitialized = 'true';
+
+    const consolePanel = root.querySelector<HTMLElement>('[data-player-console]');
+    const expandBtn = root.querySelector<HTMLButtonElement>('[data-player-expand]');
+    const collapseBtn = root.querySelector<HTMLButtonElement>('[data-player-collapse]');
+    const chevronEl = root.querySelector<SVGElement>('[data-expand-chevron]');
+
+    const pillToggleBtn = root.querySelector<HTMLButtonElement>('[data-player-pill-toggle]');
+    const consoleToggleBtn = root.querySelector<HTMLButtonElement>('[data-player-console-toggle]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-player-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-player-next]');
+    const muteBtn = root.querySelector<HTMLButtonElement>('[data-player-mute]');
+    const volumeInput = root.querySelector<HTMLInputElement>('[data-player-volume]');
+    const bgSyncBtn = root.querySelector<HTMLButtonElement>('[data-bg-sync]');
+    const bgSyncStateEl = root.querySelector<HTMLElement>('[data-bg-sync-state]');
+
+    const statusBadge = root.querySelector<HTMLElement>('[data-player-status-badge]');
+    const pillTrackLabel = root.querySelector<HTMLElement>('[data-pill-track-label]');
+    const consoleTrackTitle = root.querySelector<HTMLElement>('[data-console-track-title]');
+    const consoleTrackSubtitle = root.querySelector<HTMLElement>('[data-console-track-subtitle]');
+    const consoleTime = root.querySelector<HTMLElement>('[data-console-time]');
+    const progressEl = root.querySelector<HTMLElement>('[data-player-progress]');
+    const trackButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-player-track-id]'),
+    );
+    const eqBars = Array.from(root.querySelectorAll<HTMLElement>('[data-eq-bar]'));
+
+    let isExpanded = false;
+    let eqRafId: number | null = null;
+
+    const setExpanded = (expanded: boolean, restoreFocus = false) => {
+      isExpanded = expanded;
+      if (consolePanel) {
+        if (expanded) {
+          consolePanel.removeAttribute('hidden');
+        } else {
+          consolePanel.setAttribute('hidden', '');
+        }
+      }
+      if (expandBtn) {
+        expandBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        expandBtn.setAttribute(
+          'aria-label',
+          expanded ? 'Collapse audio console' : 'Expand audio console',
+        );
+      }
+      if (chevronEl) {
+        chevronEl.style.transform = expanded ? 'rotate(180deg)' : '';
+      }
+      if (!expanded && restoreFocus) {
+        expandBtn?.focus();
+      }
+    };
+
+    const setIdleEqualizer = () => {
+      const idleHeights = [4, 7, 5, 8, 4];
+      eqBars.forEach((bar, i) => {
+        bar.style.height = `${idleHeights[i % idleHeights.length]}px`;
+      });
+    };
+
+    const stopEqLoop = () => {
+      if (eqRafId !== null) {
+        window.cancelAnimationFrame(eqRafId);
+        eqRafId = null;
+      }
+      setIdleEqualizer();
+    };
+
+    const startEqLoop = () => {
+      if (eqRafId !== null || document.hidden) return;
+      if (prefersReducedMotion()) {
+        eqBars.forEach((bar, i) => {
+          bar.style.height = `${8 + (i % 3) * 3}px`;
+        });
+        return;
+      }
+
+      const tick = () => {
+        const state = skyAudioEngine.getState();
+        if (!state.isPlaying || document.hidden) {
+          eqRafId = null;
+          setIdleEqualizer();
+          return;
+        }
+        const { bands } = skyAudioEngine.getEnergy();
+        eqBars.forEach((bar, i) => {
+          const val = bands[i] ?? 0.2;
+          const px = Math.round(4 + val * 14);
+          bar.style.height = `${Math.min(18, Math.max(4, px))}px`;
+        });
+        eqRafId = window.requestAnimationFrame(tick);
+      };
+      eqRafId = window.requestAnimationFrame(tick);
+    };
+
+    const syncToggleIcons = (btn: HTMLButtonElement | null, playing: boolean) => {
+      if (!btn) return;
+      const playIcon = btn.querySelector<SVGElement>('[data-icon-play]');
+      const pauseIcon = btn.querySelector<SVGElement>('[data-icon-pause]');
+      btn.setAttribute('aria-label', playing ? 'Pause ambient audio' : 'Play ambient audio');
+      if (playing) {
+        playIcon?.classList.add('hidden');
+        pauseIcon?.classList.remove('hidden');
+      } else {
+        playIcon?.classList.remove('hidden');
+        pauseIcon?.classList.add('hidden');
+      }
+    };
+
+    const renderState = (state: AudioEngineState) => {
+      syncToggleIcons(pillToggleBtn, state.isPlaying);
+      syncToggleIcons(consoleToggleBtn, state.isPlaying);
+
+      if (statusBadge) {
+        statusBadge.textContent = state.isPlaying ? 'PLAYING' : 'STANDBY';
+        if (state.isPlaying) {
+          statusBadge.classList.remove('bg-sky-mist', 'text-abyssal-ink', 'border-outline');
+          statusBadge.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+        } else {
+          statusBadge.classList.add('bg-sky-mist', 'text-abyssal-ink', 'border-outline');
+          statusBadge.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+        }
+      }
+
+      if (pillTrackLabel) {
+        pillTrackLabel.textContent = state.track.title;
+      }
+      if (consoleTrackTitle) {
+        consoleTrackTitle.textContent = state.track.title;
+      }
+      if (consoleTrackSubtitle) {
+        consoleTrackSubtitle.textContent = state.usingSynthFallback
+          ? `${state.track.subtitle} (Synth Fallback)`
+          : state.track.subtitle;
+      }
+      if (consoleTime) {
+        consoleTime.textContent = `${formatDuration(state.elapsedSec)} / ${formatDuration(state.durationSec)}`;
+      }
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${state.progress.toFixed(4)})`;
+      }
+
+      if (volumeInput) {
+        const pct = Math.round((state.muted ? 0 : state.volume) * 100);
+        if (document.activeElement !== volumeInput) {
+          volumeInput.value = String(pct);
+        }
+      }
+
+      if (muteBtn) {
+        const isMuted = state.muted || state.volume <= 0.001;
+        muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+        muteBtn.setAttribute('aria-label', isMuted ? 'Unmute audio' : 'Mute audio');
+        const unmutedIcon = muteBtn.querySelector<SVGElement>('[data-icon-unmuted]');
+        const mutedIcon = muteBtn.querySelector<SVGElement>('[data-icon-muted]');
+        if (isMuted) {
+          unmutedIcon?.classList.add('hidden');
+          mutedIcon?.classList.remove('hidden');
+        } else {
+          unmutedIcon?.classList.remove('hidden');
+          mutedIcon?.classList.add('hidden');
+        }
+      }
+
+      if (bgSyncBtn) {
+        bgSyncBtn.setAttribute('aria-pressed', state.bgSync ? 'true' : 'false');
+      }
+      if (bgSyncStateEl) {
+        bgSyncStateEl.textContent = state.bgSync ? 'ON' : 'OFF';
+      }
+
+      trackButtons.forEach((btn) => {
+        const isCurrent = btn.dataset.playerTrackId === state.track.id;
+        btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        if (isCurrent) {
+          btn.classList.add('border-outline', 'bg-sky-mist', 'text-abyssal-ink');
+          btn.classList.remove('border-transparent', 'bg-transparent', 'text-ocean-slate');
+        } else {
+          btn.classList.remove('border-outline', 'bg-sky-mist', 'text-abyssal-ink');
+          btn.classList.add('border-transparent', 'bg-transparent', 'text-ocean-slate');
+        }
+      });
+
+      if (state.isPlaying) {
+        startEqLoop();
+      } else {
+        stopEqLoop();
+      }
+    };
+
+    skyAudioEngine.subscribe(renderState);
+
+    expandBtn?.addEventListener('click', () => {
+      setExpanded(!isExpanded);
+    });
+
+    collapseBtn?.addEventListener('click', () => {
+      setExpanded(false, true);
+    });
+
+    pillToggleBtn?.addEventListener('click', () => {
+      void skyAudioEngine.toggle();
+    });
+
+    consoleToggleBtn?.addEventListener('click', () => {
+      void skyAudioEngine.toggle();
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      void skyAudioEngine.prev();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      void skyAudioEngine.next();
+    });
+
+    muteBtn?.addEventListener('click', () => {
+      skyAudioEngine.toggleMute();
+    });
+
+    volumeInput?.addEventListener('input', () => {
+      const val = Number(volumeInput.value);
+      if (Number.isFinite(val)) {
+        skyAudioEngine.setVolume(val / 100);
+      }
+    });
+
+    bgSyncBtn?.addEventListener('click', () => {
+      const current = skyAudioEngine.getState().bgSync;
+      skyAudioEngine.setBgSync(!current);
+    });
+
+    trackButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.playerTrackId;
+        if (id) {
+          void skyAudioEngine.selectTrack(id);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (root.getAttribute('aria-hidden') === 'true') return;
+      if (event.key === 'Escape' && isExpanded) {
+        setExpanded(false, true);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopEqLoop();
+      } else if (skyAudioEngine.getState().isPlaying) {
+        startEqLoop();
+      }
+    });
+  }
+
+  initMiniMusicPlayer();
+  document.addEventListener('astro:page-load', () => {
+    initMiniMusicPlayer();
+  });
+</script>

@@ -1,0 +1,106 @@
+---
+// Zero-prop persistent ambient Sky-Tech background (SVG contours + 2D Canvas mesh).
+---
+
+<div
+  id="sky-bg-layer"
+  transition:persist="sky-ambient-bg"
+  data-pulse-count="0"
+  aria-hidden="true"
+  class="fixed inset-0 z-0 pointer-events-none overflow-hidden print:hidden"
+>
+  <!-- Sky Mist Ambient Gradient -->
+  <div class="absolute inset-0 bg-gradient-to-b from-sky-mist/45 via-surface/75 to-surface"></div>
+
+  <!-- Architectural 24px Dot-Matrix Grid (transparent base so gradient shines through) -->
+  <div
+    class="dot-matrix-bg absolute inset-0 opacity-80"
+    style="background-color: transparent;"
+  ></div>
+
+  <!-- Z0 SVG Topographic Contours & Concentric Radar Rings -->
+  <svg
+    data-sky-svg-layer="true"
+    viewBox="0 0 1440 900"
+    fill="none"
+    preserveAspectRatio="xMidYMid slice"
+    class="absolute inset-0 h-full w-full opacity-65 transition-opacity duration-300 will-change-transform"
+  >
+    <g data-sky-contour-group="primary">
+      <path
+        data-sky-contour="true"
+        d="M-80 210 C 180 120, 410 290, 720 190 C 990 100, 1220 240, 1520 140"
+        stroke="#98cfe3"
+        stroke-width="1"
+        stroke-dasharray="14 16"
+        opacity="0.7"
+      />
+      <path
+        data-sky-contour="true"
+        d="M-80 650 C 210 540, 440 730, 760 610 C 1050 500, 1250 640, 1520 520"
+        stroke="#98cfe3"
+        stroke-width="1"
+        stroke-dasharray="12 18"
+        opacity="0.65"
+      />
+    </g>
+
+    <g data-sky-contour-group="secondary">
+      <path
+        data-sky-contour="true"
+        d="M-60 440 C 260 360, 520 500, 820 400 C 1090 310, 1280 430, 1520 350"
+        stroke="#048db7"
+        stroke-width="1"
+        stroke-dasharray="10 22"
+        opacity="0.28"
+      />
+      <path
+        data-sky-contour="true"
+        d="M120 860 C 380 760, 660 880, 940 770 C 1180 680, 1340 780, 1520 710"
+        stroke="#98cfe3"
+        stroke-width="1"
+        stroke-dasharray="16 14"
+        opacity="0.55"
+      />
+    </g>
+
+    <!-- Concentric Radar Telemetry Rings (top-right) -->
+    <g transform="translate(1210 190)">
+      <circle
+        data-sky-radar="outer"
+        cx="0"
+        cy="0"
+        r="210"
+        stroke="#98cfe3"
+        stroke-width="1"
+        stroke-dasharray="6 10"
+        opacity="0.55"
+        style="transform-box: fill-box; transform-origin: center;"
+      />
+      <circle
+        data-sky-radar="inner"
+        cx="0"
+        cy="0"
+        r="138"
+        stroke="#048db7"
+        stroke-width="1"
+        stroke-dasharray="3 12"
+        opacity="0.25"
+        style="transform-box: fill-box; transform-origin: center;"
+      />
+      <circle cx="0" cy="0" r="64" stroke="#d0ecf7" stroke-width="1" opacity="0.7" />
+    </g>
+  </svg>
+
+  <!-- Z0.5 Interactive 2D Canvas Mesh & Telemetry Pulses -->
+  <canvas data-sky-canvas="true" class="absolute inset-0 h-full w-full"></canvas>
+</div>
+
+<script>
+  import { initSkyBackground } from '@lib/motion/background';
+
+  initSkyBackground();
+  document.addEventListener('astro:page-load', () => {
+    initSkyBackground();
+  });
+</script>

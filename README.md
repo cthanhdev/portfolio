@@ -7,6 +7,7 @@ Technical portfolio website for **Phi Cong Thanh (`cthanhdev`)**, Backend & Data
 - **Sky-Tech Editorial Aesthetic:** Bright precision daylight theme (`#FFFFFF` / `#e5f4fb` / `#036F92` / `#048db7` / `#072A3A`), `24px` dot-matrix canvas, 2.5D offset backplate cards (`+6px X, +6px Y`), and WCAG AA+ contrast compliance.
 - **Zero-Placeholder Personalization:** Single-source profile, skills, and experience telemetry (`src/data/profile.ts`, `src/data/skills.ts`, `src/data/experience.ts`) paired with full-color official brand SVG logos (`simple-icons` + multi-color vectors).
 - **Choreographed Motion Engine (Anime.js v4):** One-time-per-session Intro Boot Gate & 2.5D Aperture reveal, scroll-drawn `1px` architectural schematics with animated data pulses, pointer-fine 2.5D tilt/spotlight, kinetic `splitText` headings, and strict `astro:before-swap` cleanup + `prefers-reduced-motion` support.
+- **Persistent Interactive Background & Mini Music Console:** Global `transition:persist` `SkyBackground` combining Anime.js v4 topographic SVG contours with an interactive 2D Canvas mesh (Cursor Field, Click Telemetry Pulse, Scroll Velocity/Parallax, and Audio-Reactive Sync), paired with a persistent bottom-right `MiniMusicPlayer` powered by a hybrid Web Audio Synth + local MP3/OGG engine (`AnalyserNode` live equalizer).
 - **MDX Case Studies & Engineering Lab:** Type-safe Astro 5 Content Collections (`src/content.config.ts`) supporting both Public and sanitized `ENTERPRISE_NDA` project case studies plus technical Lab notes with sticky TOC, reading progress bar, and copyable code blocks.
 - **Interactive Global Shell & Telemetry States:** Floating glass Navbar + consistent Mobile Drawer across every route, `Cmd+K` Command Palette (`/search-index.json`), real-time Offline Cache Banner, and 4-state Contact Terminal (`POST /api/contact` with Zod validation).
 
@@ -54,20 +55,21 @@ npm run dev
 ```text
 cthanhdev-portfolio/
 ├── docs/                       # Architecture, Design System, Motion, Content & Deployment guides
-├── public/                     # Static assets (resume, icons, robots/favicon)
+├── public/                     # Static assets (resume, icons, audio/ tracks, robots/favicon)
 ├── src/
 │   ├── components/
-│   │   ├── interactive/        # CmdKModal, OfflineBanner, interactive widgets
+│   │   ├── interactive/        # SkyBackground, MiniMusicPlayer, CmdKModal, IntroBootGate, OfflineBanner
 │   │   ├── layout/             # Navbar (desktop + mobile drawer), Footer
 │   │   └── ui/                 # Sky-Tech primitives (Button, Card25D, Chip, Alert, TechLogo, BorderBeam)
 │   ├── content/
 │   │   ├── projects/           # 4 MDX Architecture Case Studies (3 Public + 1 NDA Sanitized)
 │   │   └── lab/                # 4 MDX Engineering Notes, Benchmarks, RFCs & Postmortems
 │   ├── content.config.ts       # Astro 5 Content Collection loaders & Zod schemas
-│   ├── data/                   # profile.ts, skills.ts (12 slots), experience.ts
+│   ├── data/                   # profile.ts, skills.ts (12 slots), experience.ts, playlist.ts
 │   ├── layouts/                # BaseLayout.astro (semantic shell + View Transitions)
 │   ├── lib/
-│   │   ├── motion/             # Anime.js v4 MotionRegistry, boot-gate, schematics, interactions, primitives
+│   │   ├── audio/              # Hybrid Web Audio Synth / HTMLAudio engine + AnalyserNode telemetry
+│   │   ├── motion/             # Anime.js v4 MotionRegistry, background, boot-gate, schematics, interactions, primitives
 │   │   └── validation/         # Shared Zod contact schema
 │   ├── pages/                  # Routes: /, /about, /skills, /projects, /lab, /contact, /404, /500, /api/contact
 │   └── styles/                 # tokens.css (@theme) & global.css (utilities & typography scale)
