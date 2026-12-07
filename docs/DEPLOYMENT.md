@@ -50,22 +50,24 @@ CMD ["node", "./dist/server/entry.mjs"]
 
 ## Option B: Deploying to Vercel
 
-1. Install the Vercel adapter:
-   ```powershell
-   npm install @astrojs/vercel
-   ```
-2. Swap the adapter import in `astro.config.mjs`:
-   ```js
-   import vercel from '@astrojs/vercel';
+`astro.config.mjs` already includes `@astrojs/vercel` (`^9.x` for Astro 5) and automatically switches from `@astrojs/node` to `vercel()` whenever `VERCEL` is set in the build environment:
 
-   export default defineConfig({
-     site: process.env.PUBLIC_SITE_URL || 'https://cthanhdev.dev',
-     output: 'static',
-     adapter: vercel(),
-     // ...keep existing integrations, markdown, and vite config
-   });
-   ```
-3. Add `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and `PUBLIC_SITE_URL` in Vercel Project Settings → Environment Variables.
+```js
+import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
+
+const isVercel = Boolean(process.env.VERCEL);
+
+export default defineConfig({
+  site: process.env.PUBLIC_SITE_URL || 'https://cthanhdev.vercel.app',
+  output: 'static',
+  adapter: isVercel ? vercel() : node({ mode: 'standalone' }),
+  // ...keep existing integrations, markdown, and vite config
+});
+```
+
+1. Push to GitHub (`main`) connected to the Vercel project (e.g. `ct-hanh-dev/cthanhdev` → `https://cthanhdev.vercel.app`).
+2. Optionally add `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and `PUBLIC_SITE_URL` in Vercel Project Settings → Environment Variables.
 
 ## Option C: Deploying to Cloudflare Pages
 

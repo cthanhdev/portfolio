@@ -23,7 +23,7 @@ const {
   showReadingProgress = false,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://cthanhdev.dev');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://cthanhdev.vercel.app');
 const formattedTitle = title.includes(PROFILE.handle) || title.includes(PROFILE.name)
   ? title
   : `${title} — ${PROFILE.handle} // ${PROFILE.name}`;
